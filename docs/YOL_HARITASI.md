@@ -17,17 +17,20 @@
 
 ## Roller
 
-| Kişi | Rol | Sorumlu olduğu alan | Sahibi olduğu doküman |
-|---|---|---|---|
-| **Erdem** | Proje lideri & DevOps | Repo ayarları, Docker, CI/CD, canlıya alma, demo videosu, teslim dosyaları | `README.md`, `SUBMISSION.json`, demo videosu |
-| **Arda** | Backend altyapı & veritabanı | Proje yapısı, `/health`, loglama, DB modelleri ve migration'lar, kimlik doğrulama (JWT), güvenlik, entegrasyon testleri | `02_ARCHITECTURE.md` |
-| **Hasan** | Backend iş mantığı & test | Başvuru CRUD, durum makinesi (geçiş kuralları), durum geçmişi, yetenek profili API'si, yetki testleri | `01_PRD.md`, `04_TEST_REPORT.md` |
-| **Hüseyin** | YZ entegrasyonu | LLM seçimi, ilan analizi servisi, prompt tasarımı, JSON şema doğrulama, yeniden deneme, uyum skoru algoritması, LLM testleri | `03_AI_WORKFLOW.md`, `AGENTS.md` |
-| **Mücahit** | Frontend & UX | Arayüz taslakları, React + MUI arayüzü, kanban panosu, formlar, ilan analizi ekranı, E2E testi | — |
+GitHub issue başlıklarındaki kod kişiyi gösterir: `[K2-03]` = K2'nin (Hasan) 3. kartı. `[HERKES]` ortak karttır.
+
+
+| Kod | Kişi | Rol | Sorumlu olduğu alan | Sahibi olduğu doküman |
+|---|---|---|---|---|
+| K4 | **Erdem** | Proje lideri & DevOps | Repo ayarları, Docker, CI/CD, canlıya alma, demo videosu, teslim dosyaları | `README.md`, `SUBMISSION.json`, demo videosu |
+| K1 | **Arda** | Backend altyapı & veritabanı | Proje yapısı, `/health`, loglama, DB modelleri ve migration'lar, kimlik doğrulama (JWT), güvenlik, entegrasyon testleri | `02_ARCHITECTURE.md` |
+| K2 | **Hasan** | Backend iş mantığı & test | Başvuru CRUD, durum makinesi (geçiş kuralları), durum geçmişi, yetenek profili API'si, yetki testleri | `01_PRD.md`, `04_TEST_REPORT.md` |
+| K3 | **Hüseyin** | YZ entegrasyonu | LLM seçimi, ilan analizi servisi, prompt tasarımı, JSON şema doğrulama, yeniden deneme, uyum skoru algoritması, LLM testleri | `03_AI_WORKFLOW.md`, `AGENTS.md` |
+| K5 | **Mücahit** | Frontend & UX | Arayüz taslakları, React + MUI arayüzü, kanban panosu, formlar, ilan analizi ekranı, E2E testi | — |
 
 ## İş Yükü Dengesi
 
-Her kişiye 6–7 kart düşüyor ve herkesin payında en az bir "ağır" iş (algoritma, entegrasyon veya altyapı) var. Herkes her aşamada bir başkasının PR'ını onaylıyor. A5-01 (YZ günlüğü katkısı) herkesin ortak kartıdır ve bu sayıya dahil değildir.
+Her kişiye 6–7 kart düşüyor ve herkesin payında en az bir "ağır" iş (algoritma, entegrasyon veya altyapı) var. Herkes her aşamada bir başkasının PR'ını onaylıyor. `[HERKES]` (YZ günlüğü katkısı) ortak karttır ve bu sayıya dahil değildir.
 
 | Kişi | Kart | Ağır işler | PR'larını onaylayan |
 |---|:---:|---|---|
