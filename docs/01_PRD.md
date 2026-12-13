@@ -1,6 +1,6 @@
 # Ürün Gereksinim Dokümanı (PRD) — Başvurum
 
-> Sorumlu: Hasan
+> Sorumlu: Hüseyin
 
 ## Problem
 Öğrenciler aynı dönemde çok sayıda staj/iş ilanına başvuruyor; hangi şirkete ne zaman başvurduklarını, hangisinde mülakat aşamasında olduklarını ve bir ilana ne kadar uygun olduklarını takip etmekte zorlanıyorlar.

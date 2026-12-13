@@ -1,6 +1,6 @@
 # Yapay Zeka Kullanım ve Hata Günlüğü — Başvurum
 
-> Sorumlu: Hüseyin (her ekip üyesi kendi vakasını ekler)
+> Sorumlu: Hasan (her ekip üyesi kendi vakasını ekler)
 
 ## Kullanılan YZ Araçları
 Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçları.

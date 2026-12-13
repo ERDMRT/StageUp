@@ -1,8 +1,8 @@
 # Başvurum — Görev Dağılımı ve Yol Haritası
 
-> Son teslim: **30 Aralık 2026, 23:59**  
-> Görev panosu: Trello (bağlantı README'de)  
-> Kural: Her kart bir `feature/...` dalında geliştirilir, PR ile `main`'e birleştirilir ve en az bir ekip arkadaşı PR'ı inceler. Herkes kendi commit'ini kendi GitHub hesabıyla atar; Git geçmişi değerlendirmeye dahildir.
+> Son teslim: **30 Aralık 2026, 23:59**
+> Görev takibi: GitHub Issues (kabul kriterleri burada) ve Trello panosu
+> Kural: Her kart bir `feature/...` dalında geliştirilir, PR ile `main`'e birleştirilir. Herkes kendi commit'ini kendi GitHub hesabıyla atar; Git geçmişi değerlendirmeye dahildir.
 
 ## Teknoloji Yığını (öneri — ADR'lerde kesinleşecek)
 
@@ -17,105 +17,104 @@
 
 ## Roller
 
-GitHub issue başlıklarındaki kod kişiyi gösterir: `[K2-03]` = K2'nin (Hasan) 3. kartı. `[HERKES]` ortak karttır.
+Issue başlıklarındaki kod kişiyi gösterir: `[K3-02]` = K3'ün (Hüseyin) 2. kartı. `[HERKES]` ortak karttır.
 
-
-| Kod | Kişi | Rol | Sorumlu olduğu alan | Sahibi olduğu doküman |
+| Kod | Kişi | Rol | Konular | Sahibi olduğu doküman |
 |---|---|---|---|---|
-| K4 | **Erdem** | Proje lideri & DevOps | Repo ayarları, Docker, CI/CD, canlıya alma, demo videosu, teslim dosyaları | `README.md`, `SUBMISSION.json`, demo videosu |
-| K1 | **Arda** | Backend altyapı & veritabanı | Proje yapısı, `/health`, loglama, DB modelleri ve migration'lar, kimlik doğrulama (JWT), güvenlik, entegrasyon testleri | `02_ARCHITECTURE.md` |
-| K2 | **Hasan** | Backend iş mantığı & test | Başvuru CRUD, durum makinesi (geçiş kuralları), durum geçmişi, yetenek profili API'si, yetki testleri | `01_PRD.md`, `04_TEST_REPORT.md` |
-| K3 | **Hüseyin** | YZ entegrasyonu | LLM seçimi, ilan analizi servisi, prompt tasarımı, JSON şema doğrulama, yeniden deneme, uyum skoru algoritması, LLM testleri | `03_AI_WORKFLOW.md`, `AGENTS.md` |
-| K5 | **Mücahit** | Frontend & UX | Arayüz taslakları, React + MUI arayüzü, kanban panosu, formlar, ilan analizi ekranı, E2E testi | — |
+| K1 | **Arda** | Backend altyapı & veritabanı | Mimari ve ADR-01, FastAPI iskeleti ve `/health`, DB modelleri ve migration, kayıt/giriş (JWT), entegrasyon testleri, güvenlik | `02_ARCHITECTURE.md` |
+| K2 | **Hasan** | YZ entegrasyonu | LLM seçimi (ADR-02), ilan analizi servisi ve JSON doğrulama, LLM hata yönetimi, uyum skoru algoritması, LLM mock testleri, YZ günlüğü | `03_AI_WORKFLOW.md`, `AGENTS.md`, ADR-02 |
+| K3 | **Hüseyin** | Backend iş mantığı & test | PRD, başvuru CRUD API'si, durum makinesi (geçersiz geçişte 422), durum geçmişi ve yaklaşan mülakatlar, yetki testleri, canlıda son kontrol, test raporu | `01_PRD.md`, `04_TEST_REPORT.md` |
+| K4 | **Erdem** | Proje lideri, DevOps & full-stack | Repo ayarları, Docker, CI, canlıya alma, **yetenek profili API'si (backend)**, **başvuru formu ve detay sayfası (frontend)**, teslim paketi | `README.md`, `SUBMISSION.json` |
+| K5 | **Mücahit** | Frontend & UX | Arayüz taslakları, React + MUI kurulumu, kanban panosu, ilan analizi ekranı, uçtan uca test, demo videosu | Demo videosu |
 
 ## İş Yükü Dengesi
 
-Her kişiye 6–7 kart düşüyor ve herkesin payında en az bir "ağır" iş (algoritma, entegrasyon veya altyapı) var. `[HERKES]` (YZ günlüğü katkısı) ortak karttır ve bu sayıya dahil değildir.
+Her kart çabaya göre puanlandı: hafif (doküman, ayar, kontrol) = 1, orta = 2, ağır (çekirdek algoritma, büyük özellik) = 3. Herkes 12–13 puanda ve herkesin hem ürün kodu hem de ağır bir işi var. Erdem yalnızca yönetim işi yapmasın diye ona bir backend (yetenek API'si) ve bir frontend (başvuru formu) özelliği verildi; demo videosu Mücahit'e, canlıda son kontrol test sorumlusu Hüseyin'e geçti. `[HERKES]` kartı bu hesaba dahil değildir.
 
-| Kod | Kişi | Kart | Ağır işler |
-|---|---|:---:|---|
-| K1 | Arda | 6 | DB + migration, JWT, entegrasyon testleri |
-| K2 | Hasan | 7 | Durum makinesi, CRUD, yetenek API'si |
-| K3 | Hüseyin | 6 | LLM servisi, hata yönetimi, uyum skoru algoritması |
-| K4 | Erdem | 7 | CI/CD hattı, canlıya alma |
-| K5 | Mücahit | 6 | Kanban panosu, analiz ekranı, E2E testi |
+| Kod | Kişi | Kart | Çaba puanı | Ağır işler |
+|---|---|:---:|:---:|---|
+| K1 | Arda | 6 | 13 | DB + migration, JWT |
+| K2 | Hasan | 6 | 12 | LLM servisi, uyum skoru algoritması |
+| K3 | Hüseyin | 7 | 12 | CRUD, durum makinesi |
+| K4 | Erdem | 7 | 12 | Docker + CI + deploy hattı, yetenek API'si, başvuru formu |
+| K5 | Mücahit | 6 | 12 | Kanban panosu, ilan analizi ekranı |
 
 ## PR Onayı
 
-Onaylayıcı tek bir kişiye bağlı değildir. Her issue'da kartın konusuyla ilgili (çıktısını kullanacak) 2 kişi `onaylayıcı-...` etiketiyle yazılıdır ve **bunlardan herhangi birinin onayı yeterlidir**. PRD, repo ayarları, teslim gibi herkesi ilgilendiren kartlar `onay-herhangi-biri` etiketlidir; ekipten herhangi biri onaylayabilir. Onaylayıcılar müsait değilse ekipten başka biri de onaylayabilir.
+Onaylayıcı tek bir kişiye bağlı değildir. Her issue'da kartın konusuyla ilgili (çıktısını kullanacak) 2 kişi `onaylayıcı-...` etiketiyle yazılıdır ve **bunlardan herhangi birinin onayı yeterlidir**. PRD, repo ayarları, demo, teslim gibi herkesi ilgilendiren kartlar `onay-herhangi-biri` etiketlidir; ekipten herhangi biri onaylayabilir. Onaylayıcılar müsait değilse ekipten başka biri de onaylayabilir.
 
 ## Yol Haritası
 
-Fazlar sırayla ilerler ama bir fazdaki kartlar paralel yürür. Bir sonraki faza geçmek için yalnızca **bağımlılık** sütunundaki kartların bitmiş olması yeterlidir.
+Aşamalar sırayla ilerler ama bir aşamadaki kartlar paralel yürür. Bir karta başlamak için yalnızca **bağımlılık** sütunundaki kartların bitmiş olması yeterlidir.
 
-### Faz 0 — Kurulum ve Planlama
+### Aşama 0 — Kurulum ve Planlama
 Çıktı: Herkes repoya erişiyor, boş uygulama canlıda `/health` dönüyor, CI yeşil, PRD ve mimari taslağı hazır.
 
-| Kart | Sorumlu | Bağımlılık |
-|---|---|---|
-| Repo ayarları: ekibi collaborator ekle, `main` dalını koru (PR zorunlu, CI geçmeli) | Erdem | — |
-| Docker iskeleti (tek imaj) ve `docker-compose.yml` (uygulama + PostgreSQL) | Erdem | — |
-| GitHub Actions CI: Ruff + pytest + frontend lint/build | Erdem | — |
-| Render + Neon hesapları, boş uygulamayı canlıya al | Erdem | Docker iskeleti |
-| `01_PRD.md`: problem, hedef kitle, kullanıcı hikayeleri, MVP, kapsam dışı | Hasan | — |
-| `02_ARCHITECTURE.md`: bileşen diyagramı, ERD (Mermaid), API özeti, ADR-01 | Arda | PRD taslağı |
-| LLM sağlayıcı karşılaştırması ve ADR-02 (ücretsiz kota, JSON çıktı desteği) | Hüseyin | — |
-| Arayüz taslakları: giriş, kanban, başvuru detayı, ilan analizi | Mücahit | PRD taslağı |
+| Kod | Kart | Sorumlu | Onaylayıcı | Bağımlılık | Issue |
+|---|---|---|---|---|---|
+| K4-01 | Repo ayarları: collaborator'lar ve main dal koruması | K4 Erdem | Ekipten herhangi biri | — | #2 |
+| K4-02 | Docker iskeleti ve docker-compose | K4 Erdem | K1 Arda veya K5 Mücahit | — | #3 |
+| K4-03 | GitHub Actions CI: lint, test, build | K4 Erdem | K1 Arda veya K5 Mücahit | — | #4 |
+| K4-04 | Canlı ortam: Render + Neon PostgreSQL | K4 Erdem | K1 Arda veya K3 Hüseyin | K4-02 | #5 |
+| K3-01 | docs/01_PRD.md | K3 Hüseyin | Ekipten herhangi biri | — | #6 |
+| K1-01 | docs/02_ARCHITECTURE.md ve ADR-01 | K1 Arda | K3 Hüseyin veya K2 Hasan | K3-01 | #7 |
+| K2-01 | LLM sağlayıcı seçimi ve ADR-02 | K2 Hasan | K1 Arda veya K4 Erdem | — | #8 |
+| K5-01 | Arayüz taslakları | K5 Mücahit | K3 Hüseyin veya K2 Hasan | K3-01 | #9 |
 
-### Faz 1 — Temel Altyapı
+### Aşama 1 — Temel Altyapı
 Çıktı: Kullanıcı kayıt olup giriş yapabiliyor; veritabanı şeması migration ile kuruluyor.
 
-| Kart | Sorumlu | Bağımlılık |
-|---|---|---|
-| FastAPI katmanlı proje yapısı (api / services / repositories / models), `/health`, yapılandırılmış hata loglama | Arda | Faz 0 CI |
-| DB modelleri + Alembic migration: `users`, `applications`, `status_history`, `job_analyses`, `user_skills` | Arda | ERD |
-| Kayıt / giriş, şifre hash'leme, JWT + testleri | Arda | DB modelleri |
-| React + Vite + MUI kurulumu, routing, API istemcisi, giriş/kayıt sayfaları | Mücahit | Arayüz taslakları |
+| Kod | Kart | Sorumlu | Onaylayıcı | Bağımlılık | Issue |
+|---|---|---|---|---|---|
+| K1-02 | FastAPI katmanlı yapı, /health ve hata loglama | K1 Arda | K3 Hüseyin veya K2 Hasan | K4-03 | #10 |
+| K1-03 | Veritabanı modelleri ve Alembic migration | K1 Arda | K3 Hüseyin veya K2 Hasan | K1-01, K1-02 | #11 |
+| K1-04 | Kayıt / giriş ve JWT | K1 Arda | K3 Hüseyin veya K5 Mücahit | K1-03 | #12 |
+| K5-02 | Frontend kurulumu ve giriş/kayıt sayfaları | K5 Mücahit | K4 Erdem veya K1 Arda | K5-01 | #13 |
 
-### Faz 2 — Başvuru Yönetimi (Çekirdek İş Mantığı)
+### Aşama 2 — Başvuru Yönetimi
 Çıktı: Kullanıcı başvurularını kanban panosunda yönetebiliyor; kural dışı geçişler engelleniyor.
 
-| Kart | Sorumlu | Bağımlılık |
-|---|---|---|
-| Başvuru CRUD API'si (yalnızca kendi başvuruları) + testleri | Hasan | Kimlik doğrulama |
-| Durum makinesi: izinli geçişler, geçersiz geçişte `422` + testleri | Hasan | CRUD |
-| Durum geçmişi kaydı ve "yaklaşan mülakatlar" endpoint'i + testleri | Hasan | Durum makinesi |
-| Kanban panosu (sürükle-bırak), geçersiz geçişte hata bildirimi | Mücahit | CRUD, durum makinesi |
-| Başvuru ekleme/düzenleme formu ve detay sayfası (durum geçmişi zaman çizelgesi) | Mücahit | CRUD |
+| Kod | Kart | Sorumlu | Onaylayıcı | Bağımlılık | Issue |
+|---|---|---|---|---|---|
+| K3-02 | Başvuru CRUD API'si | K3 Hüseyin | K1 Arda veya K5 Mücahit | K1-04 | #14 |
+| K3-03 | Durum makinesi ve geçiş kuralları | K3 Hüseyin | K5 Mücahit veya K1 Arda | K3-02 | #15 |
+| K3-04 | Durum geçmişi ve yaklaşan mülakatlar | K3 Hüseyin | K4 Erdem veya K5 Mücahit | K3-03 | #16 |
+| K5-03 | Kanban panosu (sürükle-bırak) | K5 Mücahit | K3 Hüseyin veya K1 Arda | K3-03, K5-02 | #17 |
+| K4-05 | Başvuru formu ve detay sayfası | K4 Erdem | K3 Hüseyin veya K5 Mücahit | K3-02, K3-04 | #18 |
 
-### Faz 3 — YZ Destekli İlan Analizi
+### Aşama 3 — YZ Destekli İlan Analizi
 Çıktı: İlan metni yapıştırılınca gereksinimler çıkarılıyor, kullanıcının yetenekleriyle uyum yüzdesi gösteriliyor.
 
-| Kart | Sorumlu | Bağımlılık |
-|---|---|---|
-| Kullanıcı yetenek profili API'si (`user_skills`) + testleri | Hasan | Kimlik doğrulama |
-| İlan analizi servisi: prompt + Pydantic JSON şema doğrulaması | Hüseyin | ADR-02 |
-| Hata yönetimi: bozuk JSON'da yeniden deneme, zaman aşımı, anlaşılır hata (`502`/`503`) | Hüseyin | Analiz servisi |
-| Uyum skoru algoritması (eşleşen / eksik yetenekler, ağırlıklandırma) + birim testleri | Hüseyin | Yetenek profili |
-| İlan analizi ekranı: metin yapıştır, sonuç, uyum yüzdesi, eksik yetenekler | Mücahit | Analiz servisi |
+| Kod | Kart | Sorumlu | Onaylayıcı | Bağımlılık | Issue |
+|---|---|---|---|---|---|
+| K4-06 | Yetenek profili API'si | K4 Erdem | K2 Hasan veya K5 Mücahit | K1-04 | #19 |
+| K2-02 | İlan analizi servisi ve JSON şema doğrulaması | K2 Hasan | K1 Arda veya K5 Mücahit | K2-01 | #20 |
+| K2-03 | LLM hata yönetimi: yeniden deneme ve zaman aşımı | K2 Hasan | K5 Mücahit veya K1 Arda | K2-02 | #21 |
+| K2-04 | Uyum skoru algoritması | K2 Hasan | K4 Erdem veya K5 Mücahit | K4-06, K2-02 | #22 |
+| K5-04 | İlan analizi ekranı | K5 Mücahit | K2 Hasan veya K4 Erdem | K2-02, K2-04 | #23 |
 
-### Faz 4 — Kalite, Güvenlik ve Canlı Ürün
+### Aşama 4 — Kalite, Güvenlik ve Canlı Ürün
 Çıktı: Testler anlamlı ve yeşil, uygulama canlıda baştan sona çalışıyor.
 
-| Kart | Sorumlu | Bağımlılık |
-|---|---|---|
-| Entegrasyon testleri (test veritabanıyla), CI'da coverage raporu | Arda | Faz 2 |
-| Yetki kenar durumları: `401`, başkasının başvurusuna erişimde `404` + testleri | Hasan | Faz 2 |
-| LLM katmanı için mock'lu testler (CI'da gerçek API çağrılmaz) | Hüseyin | Faz 3 |
-| Güvenlik: CORS, analiz endpoint'ine istek sınırı, gizli anahtar taraması | Arda | Faz 1 |
-| Uçtan uca duman testi: giriş → başvuru → analiz (Playwright) | Mücahit | Faz 3 |
-| Canlı ortamda son deploy, demo hesabı, `/health` ve ana akış kontrolü | Erdem | Tüm fazlar |
+| Kod | Kart | Sorumlu | Onaylayıcı | Bağımlılık | Issue |
+|---|---|---|---|---|---|
+| K1-05 | Entegrasyon testleri ve coverage | K1 Arda | K3 Hüseyin veya K4 Erdem | K3-04 | #24 |
+| K3-05 | Yetki kenar durumları testleri | K3 Hüseyin | K1 Arda veya K4 Erdem | K3-02 | #25 |
+| K2-05 | LLM katmanı için mock'lu testler | K2 Hasan | K4 Erdem veya K3 Hüseyin | K2-03 | #26 |
+| K1-06 | Güvenlik sertleştirmesi | K1 Arda | K4 Erdem veya K2 Hasan | K1-04 | #27 |
+| K5-05 | Uçtan uca duman testi (Playwright) | K5 Mücahit | K3 Hüseyin veya K4 Erdem | K5-04 | #28 |
+| K3-06 | Canlıda son deploy ve kontrol | K3 Hüseyin | Ekipten herhangi biri | K1-05, K5-05 | #29 |
 
-### Faz 5 — Dokümantasyon ve Teslim
+### Aşama 5 — Dokümantasyon ve Teslim
 Çıktı: Teslim edilecek 3 dosya hazır.
 
-| Kart | Sorumlu | Bağımlılık |
-|---|---|---|
-| Herkes `03_AI_WORKFLOW.md`'ye en az 1 başarılı prompt ve 1 YZ hatası vakası ekler | Herkes | — |
-| `03_AI_WORKFLOW.md` son düzenleme | Hüseyin | Herkesin katkısı |
-| `04_TEST_REPORT.md` (test stratejisi, komutlar, sonuçlar, bilinen kısıtlar) | Hasan | Faz 4 |
-| Demo videosu (3–5 dk, liste dışı) ve zaman damgaları | Erdem | Canlı ürün |
-| README son hali, `SUBMISSION.json`, `repo_bundle.txt`, `git_history.txt`, `EkipAdi_Teslim.zip` | Erdem | Hepsi |
+| Kod | Kart | Sorumlu | Onaylayıcı | Bağımlılık | Issue |
+|---|---|---|---|---|---|
+| HERKES | Herkes: 03_AI_WORKFLOW.md katkısı | Herkes | Ekipten herhangi biri | — | #30 |
+| K2-06 | docs/03_AI_WORKFLOW.md son düzenleme | K2 Hasan | Ekipten herhangi biri | HERKES | #31 |
+| K3-07 | docs/04_TEST_REPORT.md | K3 Hüseyin | K4 Erdem veya K1 Arda | K1-05 | #32 |
+| K5-06 | Demo videosu ve zaman damgaları | K5 Mücahit | Ekipten herhangi biri | K3-06 | #33 |
+| K4-07 | Teslim paketi | K4 Erdem | Ekipten herhangi biri | K2-06, K3-07, K5-06 | #34 |
 
 ## Demo Senaryosu (videoda gösterilecek)
 1. Tarayıcı adres çubuğunda canlı URL

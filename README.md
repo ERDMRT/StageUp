@@ -11,11 +11,11 @@ Başvurum, öğrencilerin ve yeni mezunların staj/iş başvurularını tek yerd
 
 | Kişi | Rol |
 |---|---|
-| Erdem | Proje lideri & DevOps |
-| Arda | Backend altyapı & veritabanı |
-| Hasan | Backend iş mantığı & test |
-| Hüseyin | YZ entegrasyonu |
-| Mücahit | Frontend & UX |
+| K1 Arda | Backend altyapı & veritabanı |
+| K2 Hasan | YZ entegrasyonu |
+| K3 Hüseyin | Backend iş mantığı & test |
+| K4 Erdem | Proje lideri, DevOps & full-stack |
+| K5 Mücahit | Frontend & UX |
 
 Görev dağılımı ve yol haritası: [docs/YOL_HARITASI.md](docs/YOL_HARITASI.md)  
 Görev panosu (Trello): _(bağlantı eklenecek)_

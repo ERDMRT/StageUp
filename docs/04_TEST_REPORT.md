@@ -1,6 +1,6 @@
 # Test ve Kalite Güvencesi Raporu — Başvurum
 
-> Sorumlu: Hasan
+> Sorumlu: Hüseyin
 
 ## Test Stratejisi
 Hangi birim ve entegrasyon testlerini neden yazdınız?
