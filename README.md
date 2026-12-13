@@ -11,9 +11,9 @@ Başvurum, öğrencilerin ve yeni mezunların staj/iş başvurularını tek yerd
 
 | Kişi | Rol |
 |---|---|
-| Erdem | Proje lideri, DevOps & QA |
+| Erdem | Proje lideri & DevOps |
 | Arda | Backend altyapı & veritabanı |
-| Hasan | Backend iş mantığı |
+| Hasan | Backend iş mantığı & test |
 | Hüseyin | YZ entegrasyonu |
 | Mücahit | Frontend & UX |
 

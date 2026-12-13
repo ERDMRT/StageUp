@@ -19,11 +19,23 @@
 
 | Kişi | Rol | Sorumlu olduğu alan | Sahibi olduğu doküman |
 |---|---|---|---|
-| **Erdem** | Proje lideri, DevOps & QA | Repo ayarları, Docker, CI/CD, canlıya alma, entegrasyon testleri, teslim dosyaları | `README.md`, `04_TEST_REPORT.md`, `SUBMISSION.json` |
-| **Arda** | Backend altyapı & veritabanı | Proje yapısı, `/health`, loglama, DB modelleri ve migration'lar, kimlik doğrulama (JWT), güvenlik | `02_ARCHITECTURE.md` |
-| **Hasan** | Backend iş mantığı | Başvuru CRUD, durum makinesi (geçiş kuralları), durum geçmişi, hatırlatıcılar | `01_PRD.md` |
-| **Hüseyin** | YZ entegrasyonu | İlan analizi servisi, prompt tasarımı, JSON şema doğrulama, yeniden deneme, uyum skoru algoritması | `03_AI_WORKFLOW.md`, `AGENTS.md` |
-| **Mücahit** | Frontend & UX | React + MUI arayüzü, kanban panosu, formlar, ilan analizi ekranı, E2E testi | Demo videosu ve zaman damgaları |
+| **Erdem** | Proje lideri & DevOps | Repo ayarları, Docker, CI/CD, canlıya alma, demo videosu, teslim dosyaları | `README.md`, `SUBMISSION.json`, demo videosu |
+| **Arda** | Backend altyapı & veritabanı | Proje yapısı, `/health`, loglama, DB modelleri ve migration'lar, kimlik doğrulama (JWT), güvenlik, entegrasyon testleri | `02_ARCHITECTURE.md` |
+| **Hasan** | Backend iş mantığı & test | Başvuru CRUD, durum makinesi (geçiş kuralları), durum geçmişi, yetenek profili API'si, yetki testleri | `01_PRD.md`, `04_TEST_REPORT.md` |
+| **Hüseyin** | YZ entegrasyonu | LLM seçimi, ilan analizi servisi, prompt tasarımı, JSON şema doğrulama, yeniden deneme, uyum skoru algoritması, LLM testleri | `03_AI_WORKFLOW.md`, `AGENTS.md` |
+| **Mücahit** | Frontend & UX | Arayüz taslakları, React + MUI arayüzü, kanban panosu, formlar, ilan analizi ekranı, E2E testi | — |
+
+## İş Yükü Dengesi
+
+Her kişiye 6–7 kart düşüyor ve herkesin payında en az bir "ağır" iş (algoritma, entegrasyon veya altyapı) var. Herkes her aşamada bir başkasının PR'ını onaylıyor. A5-01 (YZ günlüğü katkısı) herkesin ortak kartıdır ve bu sayıya dahil değildir.
+
+| Kişi | Kart | Ağır işler | PR'larını onaylayan |
+|---|:---:|---|---|
+| Erdem | 7 | CI/CD hattı, canlıya alma | Arda |
+| Arda | 6 | DB + migration, JWT, entegrasyon testleri | Hasan |
+| Hasan | 7 | Durum makinesi, CRUD, yetenek API'si | Mücahit |
+| Hüseyin | 6 | LLM servisi, hata yönetimi, uyum skoru algoritması | Erdem |
+| Mücahit | 6 | Kanban panosu, analiz ekranı, E2E testi | Hüseyin |
 
 ## Yol Haritası
 
@@ -69,7 +81,7 @@ Fazlar sırayla ilerler ama bir fazdaki kartlar paralel yürür. Bir sonraki faz
 
 | Kart | Sorumlu | Bağımlılık |
 |---|---|---|
-| Kullanıcı yetenek profili API'si (`user_skills`) + testleri | Hüseyin | Kimlik doğrulama |
+| Kullanıcı yetenek profili API'si (`user_skills`) + testleri | Hasan | Kimlik doğrulama |
 | İlan analizi servisi: prompt + Pydantic JSON şema doğrulaması | Hüseyin | ADR-02 |
 | Hata yönetimi: bozuk JSON'da yeniden deneme, zaman aşımı, anlaşılır hata (`502`/`503`) | Hüseyin | Analiz servisi |
 | Uyum skoru algoritması (eşleşen / eksik yetenekler, ağırlıklandırma) + birim testleri | Hüseyin | Yetenek profili |
@@ -80,7 +92,7 @@ Fazlar sırayla ilerler ama bir fazdaki kartlar paralel yürür. Bir sonraki faz
 
 | Kart | Sorumlu | Bağımlılık |
 |---|---|---|
-| Entegrasyon testleri (test veritabanıyla), CI'da coverage raporu | Erdem | Faz 2 |
+| Entegrasyon testleri (test veritabanıyla), CI'da coverage raporu | Arda | Faz 2 |
 | Yetki kenar durumları: `401`, başkasının başvurusuna erişimde `404` + testleri | Hasan | Faz 2 |
 | LLM katmanı için mock'lu testler (CI'da gerçek API çağrılmaz) | Hüseyin | Faz 3 |
 | Güvenlik: CORS, analiz endpoint'ine istek sınırı, gizli anahtar taraması | Arda | Faz 1 |
@@ -94,8 +106,8 @@ Fazlar sırayla ilerler ama bir fazdaki kartlar paralel yürür. Bir sonraki faz
 |---|---|---|
 | Herkes `03_AI_WORKFLOW.md`'ye en az 1 başarılı prompt ve 1 YZ hatası vakası ekler | Herkes | — |
 | `03_AI_WORKFLOW.md` son düzenleme | Hüseyin | Herkesin katkısı |
-| `04_TEST_REPORT.md` (test stratejisi, komutlar, sonuçlar, bilinen kısıtlar) | Erdem | Faz 4 |
-| Demo videosu (3–5 dk, liste dışı) ve zaman damgaları | Mücahit | Canlı ürün |
+| `04_TEST_REPORT.md` (test stratejisi, komutlar, sonuçlar, bilinen kısıtlar) | Hasan | Faz 4 |
+| Demo videosu (3–5 dk, liste dışı) ve zaman damgaları | Erdem | Canlı ürün |
 | README son hali, `SUBMISSION.json`, `repo_bundle.txt`, `git_history.txt`, `EkipAdi_Teslim.zip` | Erdem | Hepsi |
 
 ## Demo Senaryosu (videoda gösterilecek)
