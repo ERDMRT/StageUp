@@ -30,15 +30,19 @@ GitHub issue başlıklarındaki kod kişiyi gösterir: `[K2-03]` = K2'nin (Hasan
 
 ## İş Yükü Dengesi
 
-Her kişiye 6–7 kart düşüyor ve herkesin payında en az bir "ağır" iş (algoritma, entegrasyon veya altyapı) var. Herkes her aşamada bir başkasının PR'ını onaylıyor. `[HERKES]` (YZ günlüğü katkısı) ortak karttır ve bu sayıya dahil değildir.
+Her kişiye 6–7 kart düşüyor ve herkesin payında en az bir "ağır" iş (algoritma, entegrasyon veya altyapı) var. `[HERKES]` (YZ günlüğü katkısı) ortak karttır ve bu sayıya dahil değildir.
 
-| Kişi | Kart | Ağır işler | PR'larını onaylayan |
-|---|:---:|---|---|
-| Erdem | 7 | CI/CD hattı, canlıya alma | Arda |
-| Arda | 6 | DB + migration, JWT, entegrasyon testleri | Hasan |
-| Hasan | 7 | Durum makinesi, CRUD, yetenek API'si | Mücahit |
-| Hüseyin | 6 | LLM servisi, hata yönetimi, uyum skoru algoritması | Erdem |
-| Mücahit | 6 | Kanban panosu, analiz ekranı, E2E testi | Hüseyin |
+| Kod | Kişi | Kart | Ağır işler |
+|---|---|:---:|---|
+| K1 | Arda | 6 | DB + migration, JWT, entegrasyon testleri |
+| K2 | Hasan | 7 | Durum makinesi, CRUD, yetenek API'si |
+| K3 | Hüseyin | 6 | LLM servisi, hata yönetimi, uyum skoru algoritması |
+| K4 | Erdem | 7 | CI/CD hattı, canlıya alma |
+| K5 | Mücahit | 6 | Kanban panosu, analiz ekranı, E2E testi |
+
+## PR Onayı
+
+Onaylayıcı tek bir kişiye bağlı değildir. Her issue'da kartın konusuyla ilgili (çıktısını kullanacak) 2 kişi `onaylayıcı-...` etiketiyle yazılıdır ve **bunlardan herhangi birinin onayı yeterlidir**. PRD, repo ayarları, teslim gibi herkesi ilgilendiren kartlar `onay-herhangi-biri` etiketlidir; ekipten herhangi biri onaylayabilir. Onaylayıcılar müsait değilse ekipten başka biri de onaylayabilir.
 
 ## Yol Haritası
 
