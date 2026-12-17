@@ -71,3 +71,25 @@ Beklenen çıktı, Codex ile yapılan örnek analizden alınmıştır. Groq ve G
   "preferred_skills": ["FastAPI", "Docker"]
 }
 ```
+
+#### Sağlayıcı denemesinin doğrulanması
+
+Aynı prompt’u ve aşağıdaki JSON şemasını iki modele de gönder. Groq’ta `json_schema` ve `strict: true`, Gemini’de JSON çıktı ve yapılandırılmış çıktı şeması kullan. Şema, dört alanın da dönmesini ve ilanda belirtilmeyen pozisyon veya deneyim için `null` kullanılabilmesini sağlar.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "position": { "type": ["string", "null"] },
+    "experience": { "type": ["string", "null"] },
+    "required_skills": { "type": "array", "items": { "type": "string" } },
+    "preferred_skills": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["position", "experience", "required_skills", "preferred_skills"],
+  "additionalProperties": false
+}
+```
+
+- Yanıtı şemayla doğrula. Ardından pozisyonu ve deneyimi beklenen değerlerle, yetenekleri de sıra bağımsız olarak ilgili listelerle karşılaştır.
+- Aynı örneği üç kez çalıştır. Her çalıştırmada doğru çıkarılan alan sayısını (0–4) ve istek başlangıcından yanıtın tamamen alınmasına kadar geçen süreyi kaydet. Sağlayıcı başına ortanca yanıt süresini raporla.
+- Deneyim cümlesini çıkararak denemeyi tekrarla. Bu durumda `experience` değeri `null` olmalı ve diğer üç alan aynı kalmalı.
