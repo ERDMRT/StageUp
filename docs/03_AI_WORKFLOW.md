@@ -6,6 +6,7 @@
 Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçları.
 
 - **Hasan — Codex.** Proje yol haritası ile GitHub issue’larını incelemek, LLM sağlayıcılarının resmî belgelerini karşılaştırmak ve ADR-02’yi hazırlamak için kullandım.
+- **Hasan — Gemini 3.5 Flash-Lite.** İlan metninden pozisyon, deneyim ve yetenek gereksinimlerini yapılandırılmış JSON olarak çıkarmayı denedim.
 
 ## Başarılı Prompt Örnekleri
 YZ'den en yüksek verimi aldığınız 2–3 örnek prompt ve elde ettiğiniz sonuç.
@@ -24,3 +25,9 @@ YZ'nin halüsinasyon gördüğü veya hatalı kod/mimari ürettiği en az 1 somu
 Codex, ilk araştırma sorgularında ücretsiz API kotasını zorunlu bir filtre olarak kullanmadı. Bu yüzden sonuçlara ücretli veya kullanımdan kaldırılmakta olan modeller de girdi. GitHub’daki #8’in kabul kriteri ile sağlayıcıların güncel fiyatlandırma ve kota sayfaları karşılaştırılınca sorun ortaya çıktı. Karşılaştırma, ücretsiz API katmanı belgelenen Groq GPT-OSS 20B ve Gemini 3.5 Flash-Lite ile sınırlandı.
 
 Canlı API denemesini bekletme kararı verdim. Bunun üzerine Codex, Türkçe ilan örneğini ADR’ye beklenen JSON çıktısı olarak ekledi ve sağlayıcı denemelerinin beklediğini kaydetti. Böylece örnek, Groq veya Gemini’nin Türkçe doğruluk ölçümü olarak sunulmadı.
+
+### Hasan — Gemini’nin deneyim koşulunu eksik çıkarması
+
+[#8’deki canlı denemede](https://github.com/ERDMRT/StageUp/pull/36) aynı Türkçe ilanı Gemini 3.5 Flash-Lite’a üç kez gönderdik. İlanda “En az 3 ay proje deneyimi” isteniyordu. Bir yanıtta `experience` alanı “En az 3 ay” olarak döndü. JSON şeması bu değeri metin olarak kabul etti, ancak model deneyimin türünü atlamıştı.
+
+Yanıtı ilandaki ifadeyle karşılaştırıp eksik alanı deneme sonuçlarına kaydettik. Orijinal ilan için alan eşleşmeleri sırasıyla 4/4, 3/4 ve 4/4 oldu. İlan analizi servisinde deneyimin hem süresini hem türünü korumayı prompt’ta açıkça istemek ve bu örneği içerik kontrolünde kullanmak, vakadan çıkardığımız aksiyon.
