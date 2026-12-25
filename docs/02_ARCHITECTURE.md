@@ -208,7 +208,7 @@ erDiagram
 
 | Metot | Yol | Açıklama | Kimlik | Başarılı | Hata |
 |---|---|---|---|---|---|
-| `POST` | `/api/analyses` | İlan metnini analiz eder, gereksinimleri ve uyum yüzdesini döner, sonucu kaydeder. Gövdede opsiyonel `application_id` ile bir başvuruya bağlanır. | JWT | `201` | `401`, `404` başvuru bulunamadı, `422`, `429` istek sınırı aşıldı, `502` LLM yanıtı kullanılamadı, `503` LLM'e ulaşılamadı |
+| `POST` | `/api/analyses` | İlan metnini analiz eder, gereksinimleri ve uyum yüzdesini döner, sonucu kaydeder. Gövdede opsiyonel `application_id` ile bir başvuruya bağlanır. | JWT | `201` | `401`, `404` başvuru bulunamadı, `409` başvurunun zaten bir analizi var, `422`, `429` istek sınırı aşıldı, `502` LLM yanıtı kullanılamadı, `503` LLM'e ulaşılamadı |
 | `GET` | `/api/analyses/{id}` | Kayıtlı analiz. | JWT | `200` | `401`, `404` |
 | `PATCH` | `/api/analyses/{id}` | Var olan analizi bir başvuruya bağlar. | JWT | `200` | `401`, `404`, `409` başvurunun zaten bir analizi var, `422` |
 
