@@ -125,13 +125,13 @@ erDiagram
         int user_id FK
         int application_id FK "opsiyonel, benzersiz"
         text job_text "analiz edilen ilan metni"
-        varchar position "LLM çıktısı, opsiyonel"
-        varchar experience "LLM çıktısı, opsiyonel"
+        text position "LLM çıktısı, opsiyonel"
+        text experience "LLM çıktısı, opsiyonel"
         jsonb required_skills "zorunlu yetenekler"
         jsonb preferred_skills "tercih edilen yetenekler"
-        smallint match_score "uyum yüzdesi, 0-100"
-        jsonb matched_skills "eşleşen yetenekler"
-        jsonb missing_skills "eksik yetenekler"
+        smallint match_score "uyum yüzdesi, 0-100, opsiyonel"
+        jsonb matched_skills "eşleşen yetenekler, opsiyonel"
+        jsonb missing_skills "eksik yetenekler, opsiyonel"
         varchar llm_model "analizi üreten model"
         timestamptz created_at
     }
@@ -151,7 +151,7 @@ erDiagram
 - **`users`**: `email` benzersizdir; aynı e-posta ile ikinci kayıt `409` döner.
 - **`applications`**: `status` dört değerden birini alır: `applied` (Başvuruldu), `interview` (Mülakat), `offer` (Teklif), `rejected` (Ret). Değer veritabanında `CHECK` kısıtıyla da korunur. Durum, başvuru düzenleme uç noktasıyla değiştirilemez; yalnızca durum makinesinden geçer.
 - **`status_history`**: Her durum değişikliği için bir satır yazılır. Başvuru oluşturulurken `from_status` boş, `to_status` `applied` olan ilk satır eklenir. Başvuru silinince geçmişi de silinir (`ON DELETE CASCADE`).
-- **`job_analyses`**: Analiz önce başvurudan bağımsız oluşur, sonra bir başvuruya bağlanabilir; bu yüzden `application_id` boş olabilir ve sahiplik `user_id` ile tutulur. Bir başvurunun en fazla bir analizi olur. Başvuru silinince analiz silinmez, bağlantısı boşaltılır (`ON DELETE SET NULL`). Yetenek listeleri ve skor, analiz anındaki profilin görüntüsüdür; profil sonradan değişse de eski analiz değişmez.
+- **`job_analyses`**: Analiz önce başvurudan bağımsız oluşur, sonra bir başvuruya bağlanabilir; bu yüzden `application_id` boş olabilir ve sahiplik `user_id` ile tutulur. Bir başvurunun en fazla bir analizi olur. Başvuru silinince analiz silinmez, bağlantısı boşaltılır (`ON DELETE SET NULL`). Yetenek listeleri ve skor, analiz anındaki profilin görüntüsüdür; profil sonradan değişse de eski analiz değişmez. Skor hesaplanana kadar uyum alanları boştur.
 - **`user_skills`**: `normalized_name`, adın baştaki ve sondaki boşlukları atılmış, küçük harfe çevrilmiş halidir. `(user_id, normalized_name)` benzersizdir; aynı yetenek ikinci kez eklenince `409` döner.
 
 ### İndeksler
