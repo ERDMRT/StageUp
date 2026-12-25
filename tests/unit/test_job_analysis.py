@@ -59,6 +59,16 @@ def test_tekrar_eden_yetenekler_ayiklanir_ve_zorunlu_oncelikli():
 
 
 @pytest.mark.parametrize(
+    ("required", "preferred"),
+    [("İletişim", "iletişim"), ("İNGİLİZCE", "İngilizce"), ("LINUX", "Linux"), ("I\u0307letişim", "iletişim")],
+)
+def test_turkce_i_harfi_tekrar_ayiklamayi_bozmaz(required, preferred):
+    result = analyze(required_skills=[required], preferred_skills=[preferred, "Docker"])
+    assert result.required_skills == [required]
+    assert result.preferred_skills == ["Docker"]
+
+
+@pytest.mark.parametrize(
     "raw",
     [
         "json değil",
