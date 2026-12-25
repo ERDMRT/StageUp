@@ -14,11 +14,12 @@ from src.backend.core.database import create_db_engine, create_session_factory
 from src.backend.models import Base
 
 TEST_DATABASE_URL = "sqlite+pysqlite:///:memory:"
+TEST_JWT_SECRET = "yalnizca-testlerde-kullanilan-sahte-jwt-anahtari"  # HS256 için en az 32 bayt
 
 
 def make_settings(**overrides: object) -> Settings:
     """Ortam değişkenlerinden ve `.env` dosyasından bağımsız test ayarları."""
-    values = {"database_url": TEST_DATABASE_URL, "jwt_secret": "test-icin-sahte-deger"} | overrides
+    values = {"database_url": TEST_DATABASE_URL, "jwt_secret": TEST_JWT_SECRET} | overrides
     return Settings(_env_file=None, **values)
 
 
@@ -65,7 +66,10 @@ def settings() -> Settings:
 
 @pytest.fixture
 def app(settings: Settings) -> FastAPI:
-    return create_app(settings)
+    """Bellek içi veritabanı ve kurulu tablolarla gerçek uygulama."""
+    application = create_app(settings)
+    Base.metadata.create_all(application.state.engine)
+    return application
 
 
 @pytest.fixture
