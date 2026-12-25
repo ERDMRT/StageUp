@@ -2,14 +2,16 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.backend.api.errors import register_error_handlers
 from src.backend.api.health import router as health_router
-from src.backend.api.middleware import RequestLoggingMiddleware
+from src.backend.api.middleware import REQUEST_ID_HEADER, RequestLoggingMiddleware
 from src.backend.api.router import api_router
 from src.backend.core.config import Settings, get_settings
 from src.backend.core.database import create_db_engine, create_session_factory
 from src.backend.core.logging import configure_logging
+from src.backend.core.rate_limit import RateLimiter
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,6 +30,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
 
+    app.state.analysis_rate_limiter = RateLimiter(
+        limit=settings.analysis_rate_limit, window_seconds=settings.analysis_rate_window_seconds
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=[REQUEST_ID_HEADER, "Retry-After"],
+    )
+    # Son eklenen en dışta çalışır; CORS'un kendisinin yanıtladığı istekler de loglanır.
     app.add_middleware(RequestLoggingMiddleware)
     register_error_handlers(app)
     app.include_router(health_router)

@@ -14,6 +14,7 @@ from src.backend.services import auth as auth_service
 _bearer = HTTPBearer(auto_error=False, description="POST /api/auth/login yanıtındaki access_token")
 
 UNAUTHENTICATED_MESSAGE = "Oturum geçersiz ya da süresi dolmuş. Lütfen tekrar giriş yapın."
+RATE_LIMITED_MESSAGE = "Çok fazla ilan analizi istediniz. Lütfen bir süre sonra tekrar deneyin."
 
 
 def get_session(request: Request) -> Iterator[Session]:
@@ -53,3 +54,17 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def limit_analysis_requests(request: Request, current_user: CurrentUser) -> None:
+    """`POST /api/analyses` için kullanıcı başına istek sınırı; aşılınca 429 ve `Retry-After` döner.
+
+    Kullanımı: `@router.post("", dependencies=[Depends(limit_analysis_requests)])`
+    """
+    retry_after = request.app.state.analysis_rate_limiter.hit(current_user.id)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=RATE_LIMITED_MESSAGE,
+            headers={"Retry-After": str(retry_after)},
+        )
