@@ -1,12 +1,17 @@
 import logging
+import os
 from collections.abc import Iterator
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
 from src.backend.app import create_app
 from src.backend.core.config import Settings
+from src.backend.core.database import create_db_engine, create_session_factory
+from src.backend.models import Base
 
 TEST_DATABASE_URL = "sqlite+pysqlite:///:memory:"
 
@@ -25,6 +30,32 @@ def restore_root_logger() -> Iterator[None]:
     yield
     root.handlers[:] = handlers
     root.setLevel(level)
+
+
+def database_url_for_tests() -> str:
+    """Varsayılan bellek içi SQLite. `TEST_DATABASE_URL` verilirse aynı testler o veritabanında koşar.
+
+    Örnek: `TEST_DATABASE_URL=postgresql://kullanici:sifre@localhost:5432/test pytest`.
+    Verilen veritabanı boş ve yalnızca teste ayrılmış olmalı; testler tabloları oluşturup siler.
+    """
+    url = os.environ.get("TEST_DATABASE_URL", TEST_DATABASE_URL)
+    return make_settings(database_url=url).sqlalchemy_database_url
+
+
+@pytest.fixture
+def db_engine() -> Iterator[Engine]:
+    engine = create_db_engine(database_url_for_tests())
+    Base.metadata.create_all(engine)
+    yield engine
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session(db_engine: Engine) -> Iterator[Session]:
+    """Tabloları kurulmuş boş bir veritabanında oturum. Her test kendi boş şemasıyla başlar."""
+    with create_session_factory(db_engine)() as session:
+        yield session
 
 
 @pytest.fixture
