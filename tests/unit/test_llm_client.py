@@ -61,12 +61,19 @@ def test_ag_hatasi(exception, retryable):
     [
         httpx.Response(200, text="json değil"),
         httpx.Response(200, json=[]),
-        httpx.Response(200, json={"promptFeedback": {"blockReason": "SAFETY"}}),
         httpx.Response(200, json={"candidates": []}),
         httpx.Response(200, json={"candidates": [{"finishReason": "SAFETY"}]}),
         httpx.Response(200, json={"candidates": [{"content": {"parts": []}}]}),
     ],
 )
 def test_metin_icermeyen_yanit(response):
-    with pytest.raises(LLMInvalidResponseError):
+    with pytest.raises(LLMInvalidResponseError) as error:
         generate(lambda request: response)
+    assert error.value.retryable
+
+
+def test_engellenen_ilan_metni_yeniden_denenemez():
+    response = httpx.Response(200, json={"promptFeedback": {"blockReason": "SAFETY"}})
+    with pytest.raises(LLMInvalidResponseError, match="engelledi") as error:
+        generate(lambda request: response)
+    assert not error.value.retryable
