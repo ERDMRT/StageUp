@@ -1,0 +1,11 @@
+"""`/api` altındaki tüm uç noktalar burada toplanır. Yeni bir router eklerken bu dosyaya bir satır eklenir.
+
+`/health` bilerek bu önekin dışındadır (bkz. docs/02_ARCHITECTURE.md, API Özeti).
+"""
+
+from fastapi import APIRouter
+
+from src.backend.api.auth import router as auth_router
+
+api_router = APIRouter(prefix="/api")
+api_router.include_router(auth_router)
