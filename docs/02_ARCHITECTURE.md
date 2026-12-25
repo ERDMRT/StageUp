@@ -152,7 +152,7 @@ erDiagram
 - **`applications`**: `status` dört değerden birini alır: `applied` (Başvuruldu), `interview` (Mülakat), `offer` (Teklif), `rejected` (Ret). Değer veritabanında `CHECK` kısıtıyla da korunur. Durum, başvuru düzenleme uç noktasıyla değiştirilemez; yalnızca durum makinesinden geçer.
 - **`status_history`**: Her durum değişikliği için bir satır yazılır. Başvuru oluşturulurken `from_status` boş, `to_status` `applied` olan ilk satır eklenir. Başvuru silinince geçmişi de silinir (`ON DELETE CASCADE`).
 - **`job_analyses`**: Analiz önce başvurudan bağımsız oluşur, sonra bir başvuruya bağlanabilir; bu yüzden `application_id` boş olabilir ve sahiplik `user_id` ile tutulur. Bir başvurunun en fazla bir analizi olur. Başvuru silinince analiz silinmez, bağlantısı boşaltılır (`ON DELETE SET NULL`). Yetenek listeleri ve skor, analiz anındaki profilin görüntüsüdür; profil sonradan değişse de eski analiz değişmez. Skor hesaplanana kadar uyum alanları boştur.
-- **`user_skills`**: `normalized_name`, adın baştaki ve sondaki boşlukları atılmış, küçük harfe çevrilmiş halidir. `(user_id, normalized_name)` benzersizdir; aynı yetenek ikinci kez eklenince `409` döner.
+- **`user_skills`**: `normalized_name`, adın fazla boşlukları atılmış ve ortak `fold_text` fonksiyonuyla harf farkı giderilmiş halidir (`İletişim` = `iletişim`). `(user_id, normalized_name)` benzersizdir; aynı yetenek ikinci kez eklenince `409` döner.
 
 ### İndeksler
 
@@ -202,7 +202,7 @@ erDiagram
 |---|---|---|---|---|---|
 | `GET` | `/api/skills` | Kullanıcının yetenekleri. | JWT | `200` | `401` |
 | `POST` | `/api/skills` | Yetenek ekler; ad normalize edilir. | JWT | `201` | `401`, `409` yetenek zaten var, `422` |
-| `DELETE` | `/api/skills/{id}` | Yeteneği siler. | JWT | `204` | `401`, `404` |
+| `DELETE` | `/api/skills/{id}` | Yeteneği siler. | JWT | `204` | `401`, `404`, `422` geçersiz id |
 
 ### İlan analizi
 
