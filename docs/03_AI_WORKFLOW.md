@@ -5,8 +5,42 @@
 ## Kullanılan YZ Araçları
 Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçları.
 
+- **Hasan — Codex.** Proje yol haritası ile GitHub issue’larını incelemek, LLM sağlayıcılarının resmî belgelerini karşılaştırmak ve ADR-02’yi hazırlamak için kullandım.
+- **Hasan — Gemini 3.5 Flash-Lite.** İlan metninden pozisyon, deneyim ve yetenek gereksinimlerini yapılandırılmış JSON olarak çıkarmayı denedim.
+- **Arda — Claude Code.** K1 kartlarının (mimari doküman, backend iskeleti, veritabanı, kimlik doğrulama, güvenlik, entegrasyon testleri) kodunu, testlerini ve PR açıklamalarını hazırlatmak için kullandım.
+
 ## Başarılı Prompt Örnekleri
 YZ'den en yüksek verimi aldığınız 2–3 örnek prompt ve elde ettiğiniz sonuç.
 
+### Hasan — Kişi 2 iş sırasını çıkarma
+
+> Projeyi analiz et Kişi 2'yim ve sonrasında sırasıyla issues'larımıza başlayalım
+
+Codex, yol haritasını GitHub’daki kartlarla eşleştirdi. Bağımlılığı olmayan #8’i ilk iş olarak belirledi ve #20’nin #8’i beklediğini gösterdi. #8’in kabul kriterlerine göre Groq ve Gemini’yi karşılaştıran ADR taslağını hazırladı.
+
+### Arda — Repodan kendi görevlerini çıkarıp başlatma
+
+> Bu repoyu klonla, benim görevlerimi yapmaya başla. Benden onay bekleyen bir şey varsa incele. Issue'lara bakabilirsin görevlerime.
+
+Issue'lar kimseye atanmamıştı; Claude Code görevlerimi `kişi-1-arda` etiketinden ve yol haritasından çıkardı, bağımlılık sırasını kurdu. Onayımı bekleyen üç PR'ı okudu ve #35'te, `Closes` yazamayan ortak kart PR'larının onay kontrolünden geçemeyeceğini buldu. Ardından ilk kart olan mimari dokümanı yazdı.
+
 ## YZ Hataları ve İnsan Müdahalesi
 YZ'nin halüsinasyon gördüğü veya hatalı kod/mimari ürettiği en az 1 somut vaka, bunu nasıl tespit ettiğiniz ve nasıl düzelttiğiniz.
+
+### Hasan — Sağlayıcı araştırmasında ücretsiz API koşulu
+
+Codex, ilk araştırma sorgularında ücretsiz API kotasını zorunlu bir filtre olarak kullanmadı. Bu yüzden sonuçlara ücretli veya kullanımdan kaldırılmakta olan modeller de girdi. GitHub’daki #8’in kabul kriteri ile sağlayıcıların güncel fiyatlandırma ve kota sayfaları karşılaştırılınca sorun ortaya çıktı. Karşılaştırma, ücretsiz API katmanı belgelenen Groq GPT-OSS 20B ve Gemini 3.5 Flash-Lite ile sınırlandı.
+
+Canlı API denemesini bekletme kararı verdim. Bunun üzerine Codex, Türkçe ilan örneğini ADR’ye beklenen JSON çıktısı olarak ekledi ve sağlayıcı denemelerinin beklediğini kaydetti. Böylece örnek, Groq veya Gemini’nin Türkçe doğruluk ölçümü olarak sunulmadı.
+
+### Hasan — Gemini’nin deneyim koşulunu eksik çıkarması
+
+[#8’deki canlı denemede](https://github.com/ERDMRT/StageUp/pull/36) aynı Türkçe ilanı Gemini 3.5 Flash-Lite’a üç kez gönderdik. İlanda “En az 3 ay proje deneyimi” isteniyordu. Bir yanıtta `experience` alanı “En az 3 ay” olarak döndü. JSON şeması bu değeri metin olarak kabul etti, ancak model deneyimin türünü atlamıştı.
+
+Yanıtı ilandaki ifadeyle karşılaştırıp eksik alanı deneme sonuçlarına kaydettik. Orijinal ilan için alan eşleşmeleri sırasıyla 4/4, 3/4 ve 4/4 oldu. İlan analizi servisinde deneyimin hem süresini hem türünü korumayı prompt’ta açıkça istemek ve bu örneği içerik kontrolünde kullanmak, vakadan çıkardığımız aksiyon.
+
+### Arda — Tamamlanmamış kriterin tamamlandı diye işaretlenmesi
+
+K1-06'da `/analyses` ucu henüz olmadığı için istek sınırı kriteri açık kalmalıydı. Claude Code, #27'deki kutuları işaretleyen bir betiğe bu satırı atlamasını söyledi, ama Git Bash `/analyses` metnini bir Windows dosya yoluna çevirdi. Atlama çalışmadı ve tamamlanmamış kriter tamamlandı olarak işaretlendi.
+
+Hata, betikten sonra issue'nun son hali yeniden okununca ortaya çıktı. Kutu geri alındı ve eksik kısım PR açıklamasına yazıldı. Ayrıca `/analyses` ucu istek sınırı olmadan eklenirse kırılacak bir test kondu. Çıkardığımız ders: YZ'nin "yaptım" demesi yetmez, değiştirdiği yerin son hali kontrol edilmeli.
