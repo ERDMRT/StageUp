@@ -9,6 +9,8 @@ CONNECT_TIMEOUT_SECONDS = 5.0
 class LLMError(Exception):
     """LLM katmanındaki hataların ortak tabanı."""
 
+    retryable = False
+
 
 class LLMUnavailableError(LLMError):
     """Sağlayıcıya ulaşılamadı veya sağlayıcı hata döndü."""
@@ -20,6 +22,10 @@ class LLMUnavailableError(LLMError):
 
 class LLMInvalidResponseError(LLMError):
     """Sağlayıcı yanıt verdi ama yanıt kullanılabilir değil."""
+
+    def __init__(self, message: str, *, retryable: bool = True) -> None:
+        super().__init__(message)
+        self.retryable = retryable
 
 
 class LLMClient(Protocol):
@@ -74,7 +80,11 @@ class GeminiClient:
             ) from exc
 
         try:
-            candidate = response.json()["candidates"][0]
+            body = response.json()
+            if body.get("promptFeedback", {}).get("blockReason"):
+                # Aynı metin yine engellenir; yeniden denemek yalnızca kotayı harcar.
+                raise LLMInvalidResponseError("Gemini ilan metnini engelledi", retryable=False)
+            candidate = body["candidates"][0]
             parts = candidate["content"]["parts"]
             text = "".join(part["text"] for part in parts if "text" in part and not part.get("thought"))
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:

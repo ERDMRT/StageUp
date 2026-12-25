@@ -2,6 +2,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator, model_validator
 
+from src.backend.core.text import fold_text
+
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
@@ -27,8 +29,8 @@ class JobRequirements(BaseModel):
         for skills in (self.required_skills, self.preferred_skills):
             unique = []
             for skill in skills:
-                if skill.casefold() not in seen:
-                    seen.add(skill.casefold())
+                if (key := fold_text(skill)) not in seen:
+                    seen.add(key)
                     unique.append(skill)
             skills[:] = unique
         return self

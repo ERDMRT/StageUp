@@ -17,7 +17,9 @@ logger = logging.getLogger(__name__)
 
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "job_analysis.md"
 MAX_ATTEMPTS = 3  # ilk istek + en fazla 2 yeniden deneme
-TOTAL_TIMEOUT_SECONDS = 30.0  # tüm denemelerin ortak süre bütçesi
+# Tüm denemelerin ortak süre bütçesi. Yaklaşık sınırdır: httpx zaman aşımını isteğin toplamına değil,
+# her okuma adımına uygular; yanıtı parça parça gönderen bir sunucu süreyi aşabilir.
+TOTAL_TIMEOUT_SECONDS = 30.0
 RETRY_DELAY_SECONDS = 1.0
 
 
@@ -45,13 +47,9 @@ class JobAnalysisService:
             try:
                 return self._attempt(job_text, timeout=deadline - self._clock())
             except LLMError as exc:
-                transient = isinstance(exc, LLMUnavailableError) and exc.retryable
-                delay = RETRY_DELAY_SECONDS * attempt if transient else 0.0
-                will_retry = (
-                    (transient or isinstance(exc, LLMInvalidResponseError))
-                    and attempt < MAX_ATTEMPTS
-                    and self._clock() + delay < deadline
-                )
+                # Bozuk yanıt hemen, ulaşılamayan servis kısa bir beklemeyle yeniden denenir.
+                delay = RETRY_DELAY_SECONDS * attempt if isinstance(exc, LLMUnavailableError) else 0.0
+                will_retry = exc.retryable and attempt < MAX_ATTEMPTS and self._clock() + delay < deadline
                 # İlan metni ve ham LLM yanıtı kişisel veri içerebilir; loglanmaz.
                 logger.log(
                     logging.WARNING if will_retry else logging.ERROR,
