@@ -2,9 +2,10 @@ import logging
 from datetime import timedelta
 
 import pytest
+from argon2 import PasswordHasher
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from src.backend.api.auth import EMAIL_TAKEN_MESSAGE, INVALID_CREDENTIALS_MESSAGE
 from src.backend.api.deps import UNAUTHENTICATED_MESSAGE
@@ -175,6 +176,23 @@ def test_giriste_eksik_ya_da_bos_alan_422_doner(client: TestClient, body: dict) 
     register(client)
 
     assert client.post("/api/auth/login", json=body).status_code == 422
+
+
+def test_eski_ayarli_hash_yalnizca_basarili_giriste_yenilenir(client: TestClient, app: FastAPI) -> None:
+    register(client)
+    weak_hash = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(PASSWORD)
+    with app.state.session_factory() as session:
+        session.execute(update(User).values(password_hash=weak_hash))
+        session.commit()
+
+    assert login(client, password="yanlis-sifre-999").status_code == 401
+    assert stored_users(app)[0].password_hash == weak_hash
+
+    assert login(client).status_code == 200
+    renewed = stored_users(app)[0].password_hash
+    assert renewed != weak_hash
+    assert security.needs_rehash(renewed) is False
+    assert login(client).status_code == 200
 
 
 # --- get_current_user / GET /api/auth/me ---
