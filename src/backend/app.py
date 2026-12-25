@@ -1,11 +1,13 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.backend.api.errors import register_error_handlers
 from src.backend.api.health import router as health_router
+from src.backend.api.llm_errors import register_llm_error_handlers
 from src.backend.api.middleware import REQUEST_ID_HEADER, RequestLoggingMiddleware
 from src.backend.api.router import api_router
 from src.backend.core.config import Settings, get_settings
@@ -23,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
+        app.state.llm_http_client.close()
         engine.dispose()
 
     app = FastAPI(title="StageUp API", version="0.1.0", lifespan=lifespan)
@@ -30,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
 
+    app.state.llm_http_client = httpx.Client()  # bağlantılar istekler arasında yeniden kullanılır
     app.state.analysis_rate_limiter = RateLimiter(
         limit=settings.analysis_rate_limit, window_seconds=settings.analysis_rate_window_seconds
     )
@@ -44,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Son eklenen en dışta çalışır; CORS'un kendisinin yanıtladığı istekler de loglanır.
     app.add_middleware(RequestLoggingMiddleware)
     register_error_handlers(app)
+    register_llm_error_handlers(app)
     app.include_router(health_router)
     app.include_router(api_router)
     return app

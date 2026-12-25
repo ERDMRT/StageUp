@@ -30,6 +30,15 @@ class LLMClient(Protocol):
         ...
 
 
+class UnconfiguredLLMClient:
+    """LLM ayarları eksikken kullanılır; uygulama açılır, yalnızca ilan analizi 503 döner."""
+
+    def generate_json(
+        self, *, instructions: str, content: str, schema: dict[str, Any], timeout: float
+    ) -> str:
+        raise LLMUnavailableError("GEMINI_API_KEY ya da LLM_MODEL tanımlı değil")
+
+
 class GeminiClient:
     def __init__(self, *, api_key: str, model: str, http_client: httpx.Client | None = None) -> None:
         self._api_key = api_key
