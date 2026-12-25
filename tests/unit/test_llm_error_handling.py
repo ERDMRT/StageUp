@@ -79,6 +79,13 @@ def test_kalici_hata_ve_zaman_asimi_yeniden_denenmez():
     assert len(llm.timeouts) == 1
 
 
+def test_engellenen_ilan_yeniden_denenmez():
+    service, llm, _ = build(LLMInvalidResponseError("engellendi", retryable=False), VALID)
+    with pytest.raises(LLMInvalidResponseError):
+        service.extract_requirements("ilan")
+    assert len(llm.timeouts) == 1
+
+
 def test_denemeler_ortak_sure_butcesini_paylasir():
     service, llm, _ = build(BROKEN, BROKEN, VALID, duration=16)
     with pytest.raises(LLMInvalidResponseError):
