@@ -1,7 +1,7 @@
 import re
-import unicodedata
 from collections.abc import Iterable
 
+from src.backend.core.text import fold_text
 from src.backend.schemas.job_analysis import JobRequirements
 from src.backend.schemas.match_score import MatchResult
 
@@ -47,9 +47,7 @@ VERSION_SUFFIX = re.compile(r"\s+v?\d{1,2}(\.\d+)*\+?$", re.IGNORECASE)
 
 
 def _compact(name: str) -> str:
-    # Türkçe İ/ı ile İngilizce I/i aynı sayılır (İletişim = iletişim, LINUX = linux).
-    folded = unicodedata.normalize("NFKC", name).replace("İ", "i").casefold().replace("ı", "i")
-    return re.sub(r"[\s._/-]+", "", folded)
+    return re.sub(r"[\s._/-]+", "", fold_text(name))
 
 
 def skill_key(name: str) -> str:
