@@ -1,7 +1,7 @@
 {
   "project_name": "Başvurum - YZ destekli staj/iş başvuru takip uygulaması",
-  "live_url": "https://projeniz.onrender.com",
-  "health_endpoint": "https://projeniz.onrender.com/health",
+  "live_url": "https://stageup-y0cv.onrender.com",
+  "health_endpoint": "https://stageup-y0cv.onrender.com/health",
   "repo_url": "https://github.com/ERDMRT/basvurum",
   "ci_run_url": "https://github.com/ERDMRT/basvurum/actions/runs/123456789",
   "demo_video_url": "https://youtu.be/ornek-link",
