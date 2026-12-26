@@ -8,6 +8,7 @@ Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçla
 - **Hasan — Codex.** Proje yol haritası ile GitHub issue’larını incelemek, LLM sağlayıcılarının resmî belgelerini karşılaştırmak ve ADR-02’yi hazırlamak için kullandım.
 - **Hasan — Gemini 3.5 Flash-Lite.** İlan metninden pozisyon, deneyim ve yetenek gereksinimlerini yapılandırılmış JSON olarak çıkarmayı denedim.
 - **Arda — Claude Code.** K1 kartlarının (mimari doküman, backend iskeleti, veritabanı, kimlik doğrulama, güvenlik, entegrasyon testleri) kodunu, testlerini ve PR açıklamalarını hazırlatmak için kullandım.
+- **Erdem — Claude Code.** CI hattını, Docker kurulumunu, yetenek profili API’sini ve repo ayarlarını hazırlatmak, ekip arkadaşlarımın PR’larını incelemek için kullandım.
 
 ## Başarılı Prompt Örnekleri
 YZ'den en yüksek verimi aldığınız 2–3 örnek prompt ve elde ettiğiniz sonuç.
@@ -23,6 +24,12 @@ Codex, yol haritasını GitHub’daki kartlarla eşleştirdi. Bağımlılığı 
 > Bu repoyu klonla, benim görevlerimi yapmaya başla. Benden onay bekleyen bir şey varsa incele. Issue'lara bakabilirsin görevlerime.
 
 Issue'lar kimseye atanmamıştı; Claude Code görevlerimi `kişi-1-arda` etiketinden ve yol haritasından çıkardı, bağımlılık sırasını kurdu. Onayımı bekleyen üç PR'ı okudu ve #35'te, `Closes` yazamayan ortak kart PR'larının onay kontrolünden geçemeyeceğini buldu. Ardından ilk kart olan mimari dokümanı yazdı.
+
+### Erdem — Sınırları baştan çizilen iş devri
+
+> Yalnızca verilen işi yap. Takılırsan sor. Yeni karta başlamadan önce özet verip onayımı iste.
+
+Claude Code verilen iki PR’ı açtı, sonra durup sıradaki kart için özet verdi ve onayımı bekledi. README’de `main` dalı korumalı yazıyordu, ama GitHub’da koruma olmadığını buldu. Korumayı ben onayladıktan sonra kurdu.
 
 ## YZ Hataları ve İnsan Müdahalesi
 YZ'nin halüsinasyon gördüğü veya hatalı kod/mimari ürettiği en az 1 somut vaka, bunu nasıl tespit ettiğiniz ve nasıl düzelttiğiniz.
@@ -44,3 +51,9 @@ Yanıtı ilandaki ifadeyle karşılaştırıp eksik alanı deneme sonuçlarına 
 K1-06'da `/analyses` ucu henüz olmadığı için istek sınırı kriteri açık kalmalıydı. Claude Code, #27'deki kutuları işaretleyen bir betiğe bu satırı atlamasını söyledi, ama Git Bash `/analyses` metnini bir Windows dosya yoluna çevirdi. Atlama çalışmadı ve tamamlanmamış kriter tamamlandı olarak işaretlendi.
 
 Hata, betikten sonra issue'nun son hali yeniden okununca ortaya çıktı. Kutu geri alındı ve eksik kısım PR açıklamasına yazıldı. Ayrıca `/analyses` ucu istek sınırı olmadan eklenirse kırılacak bir test kondu. Çıkardığımız ders: YZ'nin "yaptım" demesi yetmez, değiştirdiği yerin son hali kontrol edilmeli.
+
+### Erdem — Hiç çalışmayan CI dosyası
+
+K4-03’te Claude Code’un yazdığı ilk `ci.yml` geçersizdi. Arayüz klasörü henüz yokken arayüz kontrolünü atlamak istemiş, ama `hashFiles()` fonksiyonunu GitHub’ın izin vermediği bir yerde kullanmıştı. [İlk koşu](https://github.com/ERDMRT/StageUp/actions/runs/49160603449) hiçbir testi başlatmadan kırmızı oldu.
+
+Birkaç dakika sonra kontrol, GitHub’ın izin verdiği yere taşındı. [Sonraki koşuda](https://github.com/ERDMRT/StageUp/actions/runs/49160871349) backend, frontend ve Docker kontrolleri geçti. Çıkardığım ders: YZ’nin yazdığı ayar dosyası, gerçekten çalıştığı görülmeden doğru sayılmamalı.
