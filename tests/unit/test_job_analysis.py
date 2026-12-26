@@ -52,6 +52,26 @@ def test_belirtilmeyen_alanlar_bos_kalabilir():
     assert result.required_skills == []
 
 
+def test_nul_karakteri_temizlenir():
+    result = analyze(
+        position="Backend\x00 Stajyeri",
+        experience="\x00",
+        required_skills=["Py\x00thon", "Python"],
+        preferred_skills=["Docker\x00"],
+    )
+    assert result.model_dump() == {
+        "position": "Backend Stajyeri",
+        "experience": None,
+        "required_skills": ["Python"],
+        "preferred_skills": ["Docker"],
+    }
+
+
+def test_yalnizca_nul_iceren_yetenek_reddedilir():
+    with pytest.raises(LLMInvalidResponseError):
+        analyze(required_skills=["\x00"])
+
+
 def test_tekrar_eden_yetenekler_ayiklanir_ve_zorunlu_oncelikli():
     result = analyze(required_skills=[" Python ", "python", "SQL"], preferred_skills=["sql", "Docker"])
     assert result.required_skills == ["Python", "SQL"]
