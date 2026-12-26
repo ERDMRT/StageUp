@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     database_url: str = Field(min_length=1)
     jwt_secret: SecretStr = Field(min_length=1)
+    # Yenileme token'ı yok; süre dolunca kullanıcı tekrar giriş yapar.
+    jwt_expire_minutes: int = Field(default=60 * 24, gt=0)
     gemini_api_key: SecretStr | None = None
     llm_model: str | None = None
     log_level: LogLevel = "INFO"
