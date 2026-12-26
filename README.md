@@ -4,8 +4,8 @@
 StageUp, öğrencilerin ve yeni mezunların staj/iş başvurularını tek yerden takip etmesini sağlayan bir web uygulamasıdır. Başvurular kanban panosunda (Başvuruldu → Mülakat → Teklif / Ret) yönetilir. Kullanıcı bir ilan metnini yapıştırdığında, yapay zeka ilandaki gereksinimleri çıkarır ve kullanıcının yetenekleriyle uyum yüzdesini hesaplar.
 
 ## Canlı Erişim
-- **Canlı Uygulama:** _(canlıya alınınca eklenecek)_
-- **Health Check:** _(canlıya alınınca eklenecek)_
+- **Canlı Uygulama:** https://stageup-y0cv.onrender.com
+- **Health Check:** https://stageup-y0cv.onrender.com/health
 
 ## Ekip
 
