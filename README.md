@@ -26,7 +26,20 @@ cp .env.example .env
 docker compose up --build
 ```
 
+Uygulama `http://localhost:8000` adresinde açılır; `http://localhost:8000/health` `{"status": "ok", "database": "ok"}` dönmelidir. Veritabanı tabloları açılışta kendiliğinden kurulur.
+
+- Durdurmak için: `docker compose down` (veriler kalır; silmek için `docker compose down -v`).
+- Bilgisayarınızda 5432 portu doluysa `.env` dosyasına `POSTGRES_PORT=5433` ekleyin.
+
 ## Geliştirme Akışı
-1. Trello'dan kartını al, `feature/kisa-aciklama` dalı aç.
-2. Kodu ve testini yaz, yerelde lint + test çalıştır.
-3. PR aç, bir ekip arkadaşından onay al, CI yeşilse `main`'e birleştir.
+`main` dalı korumalıdır: doğrudan push yapılamaz, her değişiklik PR ile gelir.
+
+1. Kartını al, issue'daki dal adıyla (`feature/...`) yeni dal aç.
+2. Kodu ve testini yaz, yerelde `ruff check . && pytest` çalıştır.
+3. PR aç; açıklamaya `Closes #<issue no>` yaz (şablon otomatik gelir).
+4. PR'ın birleşmesi için şu kontrollerin hepsi yeşil olmalı:
+   - **Backend (lint + test)** ve **Docker build** (CI/CD)
+   - **PR onay kontrolü**: issue'daki onaylayıcılar PR'a otomatik reviewer olarak eklenir; içlerinden birinin "Approve" vermesi gerekir. `onay-herhangi-biri` etiketli kartlarda ekipten herhangi biri onaylayabilir.
+5. Yeni commit atılırsa önceki onay düşer, yeniden onay gerekir.
+
+> Herkes kendi GitHub kullanıcı adını `.github/reviewers.json` dosyasına eklemeli; aksi halde onay kontrolü o kişinin onayını tanıyamaz.
