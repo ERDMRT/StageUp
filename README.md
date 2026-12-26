@@ -1,7 +1,7 @@
-# Başvurum
+# StageUp
 
 ## Proje Özeti
-Başvurum, öğrencilerin ve yeni mezunların staj/iş başvurularını tek yerden takip etmesini sağlayan bir web uygulamasıdır. Başvurular kanban panosunda (Başvuruldu → Mülakat → Teklif / Ret) yönetilir. Kullanıcı bir ilan metnini yapıştırdığında, yapay zeka ilandaki gereksinimleri çıkarır ve kullanıcının yetenekleriyle uyum yüzdesini hesaplar.
+StageUp, öğrencilerin ve yeni mezunların staj/iş başvurularını tek yerden takip etmesini sağlayan bir web uygulamasıdır. Başvurular kanban panosunda (Başvuruldu → Mülakat → Teklif / Ret) yönetilir. Kullanıcı bir ilan metnini yapıştırdığında, yapay zeka ilandaki gereksinimleri çıkarır ve kullanıcının yetenekleriyle uyum yüzdesini hesaplar.
 
 ## Canlı Erişim
 - **Canlı Uygulama:** _(canlıya alınınca eklenecek)_
@@ -25,6 +25,11 @@ Görev panosu (Trello): _(bağlantı eklenecek)_
 cp .env.example .env
 docker compose up --build
 ```
+
+Uygulama `http://localhost:8000` adresinde açılır; `http://localhost:8000/health` `{"status": "ok", "database": "ok"}` dönmelidir. Veritabanı tabloları açılışta kendiliğinden kurulur.
+
+- Durdurmak için: `docker compose down` (veriler kalır; silmek için `docker compose down -v`).
+- Bilgisayarınızda 5432 portu doluysa `.env` dosyasına `POSTGRES_PORT=5433` ekleyin.
 
 ## Geliştirme Akışı
 `main` dalı korumalıdır: doğrudan push yapılamaz, her değişiklik PR ile gelir.
