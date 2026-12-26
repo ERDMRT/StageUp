@@ -10,7 +10,7 @@ NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 class JobRequirements(BaseModel):
     """LLM'in ilandan çıkardığı gereksinimler. Tüm alanlar yanıtta bulunmak zorundadır."""
 
-    model_config = ConfigDict(extra="forbid", strict=True)
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
 
     position: str | None
     experience: str | None
