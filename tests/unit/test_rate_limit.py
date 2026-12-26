@@ -60,6 +60,17 @@ def test_her_anahtar_ayri_sayilir(limiter: RateLimiter) -> None:
     assert limiter.hit("veli") is None
 
 
+def test_sifirlama_yalnizca_verilen_anahtari_etkiler(limiter: RateLimiter) -> None:
+    for key in ("ali", "ali", "veli", "veli"):
+        limiter.hit(key)
+
+    limiter.reset("ali")
+    limiter.reset("hic-istek-yapmamis")
+
+    assert limiter.hit("ali") is None
+    assert limiter.hit("veli") is not None
+
+
 def test_reddedilen_istek_bekleme_suresini_uzatmaz(limiter: RateLimiter, clock: FakeClock) -> None:
     limiter.hit("ali")
     limiter.hit("ali")
