@@ -1,6 +1,8 @@
 import logging
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from src.backend.api.middleware import REQUEST_ID_HEADER
@@ -11,11 +13,17 @@ UNEXPECTED_ERROR_MESSAGE = "Beklenmeyen bir hata oluştu. Lütfen daha sonra tek
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    """Yakalanmayan hataları loglar ve iç ayrıntı sızdırmadan 500 döner.
+    """Doğrulama hatalarını 422, yakalanmayan hataları loglayıp iç ayrıntı sızdırmadan 500 ile yanıtlar.
 
-    Bilinen hatalar (`HTTPException`, doğrulama hataları) FastAPI'nin kendi yakalayıcılarında kalır;
-    hepsi `{"detail": ...}` biçimindedir.
+    `HTTPException` FastAPI'nin kendi yakalayıcısında kalır; tüm hatalar `{"detail": ...}` biçimindedir.
     """
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # FastAPI varsayılan olarak girilen değeri de (`input`) döner: şifre yanıtta geri giderdi ve bozuk
+        # Unicode içeren değer JSON'a yazılamadığı için yanıt 500'e dönerdi.
+        errors = [{key: value for key, value in error.items() if key != "input"} for error in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:

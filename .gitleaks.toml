@@ -1,0 +1,13 @@
+# Gizli anahtar taraması (CI'daki "Gizli anahtar taraması" işi). Varsayılan kuralların tamamı geçerlidir.
+[extend]
+useDefault = true
+
+# tests/ klasörü taramadan muaf DEĞİLDİR; yalnızca aşağıdaki sahte değerler, yalnızca orada kabul edilir.
+[[allowlists]]
+description = "Testlerde kullanılan sahte değerler"
+condition = "AND"
+paths = ['''^tests/''']
+regexes = [
+  '''^cok-gizli-sifre-123$''',
+  '''^(secret=)?TEST_JWT_SECRET$''',
+]
