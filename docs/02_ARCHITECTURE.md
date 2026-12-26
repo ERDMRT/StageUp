@@ -67,10 +67,10 @@ Bağımlılık yönü tektir: `api → services → repositories → models`. Bi
 - **Yapılandırma:** Tüm ayarlar ortam değişkenlerinden Pydantic Settings ile okunur. Değişkenlerin listesi `.env.example` dosyasındadır; gizli değerler koda ve Git'e girmez.
 - **Kimlik doğrulama:** `POST /api/auth/login` süreli bir JWT döner. Korumalı uç noktalar `Authorization: Bearer <token>` başlığını bekler. Şifreler Argon2id ile hash'lenir, düz metin saklanmaz.
 - **Sahiplik:** Kullanıcı yalnızca kendi kayıtlarını görür. Başkasına ait ya da var olmayan kayıt için aynı `404` döner; böylece bir kaydın var olup olmadığı dışarıdan anlaşılamaz.
-- **Hata biçimi:** Tüm hatalar `{"detail": "..."}` gövdesiyle döner. Doğrulama hatalarında (`422`) `detail`, FastAPI'nin alan bazlı hata listesidir. Beklenmeyen hatalar global yakalayıcıda loglanır ve iç ayrıntı sızdırmadan `500` döner.
+- **Hata biçimi:** Tüm hatalar `{"detail": "..."}` gövdesiyle döner. Doğrulama hatalarında (`422`) `detail`, FastAPI'nin alan bazlı hata listesidir; girilen değer yanıta yazılmaz. Beklenmeyen hatalar global yakalayıcıda loglanır ve iç ayrıntı sızdırmadan `500` döner.
 - **Loglama:** Loglar JSON biçiminde standart çıktıya yazılır. İlan metni, ham LLM yanıtı, şifre ve token loglanmaz.
 - **Migration:** Container açılırken `alembic upgrade head` çalışır; uygulama ancak şema güncelse istek kabul eder.
-- **Güvenlik:** CORS yalnızca arayüzün adresine açıktır. `POST /api/analyses` kullanıcı başına istek sınırına tabidir. CI'da gizli anahtar taraması çalışır.
+- **Güvenlik:** CORS yalnızca arayüzün adresine açıktır. `POST /api/analyses` kullanıcı başına, `POST /api/auth/login` e-posta başına istek sınırına tabidir. CI'da gizli anahtar taraması çalışır.
 
 ### Dağıtım
 
@@ -180,7 +180,7 @@ erDiagram
 | Metot | Yol | Açıklama | Kimlik | Başarılı | Hata |
 |---|---|---|---|---|---|
 | `POST` | `/api/auth/register` | Yeni kullanıcı oluşturur. | — | `201` | `409` e-posta kayıtlı, `422` |
-| `POST` | `/api/auth/login` | E-posta ve şifreyi doğrular, JWT döner. | — | `200` | `401` hatalı e-posta ya da şifre, `422` |
+| `POST` | `/api/auth/login` | E-posta ve şifreyi doğrular, JWT döner. | — | `200` | `401` hatalı e-posta ya da şifre, `422`, `429` çok fazla hatalı deneme |
 | `GET` | `/api/auth/me` | Token sahibinin bilgileri. | JWT | `200` | `401` |
 
 ### Başvurular

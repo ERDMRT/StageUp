@@ -1,4 +1,6 @@
+import json
 import logging
+from collections.abc import Iterator
 from datetime import timedelta
 
 import pytest
@@ -7,11 +9,12 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select, update
 
-from src.backend.api.auth import EMAIL_TAKEN_MESSAGE, INVALID_CREDENTIALS_MESSAGE
+from src.backend.api.auth import EMAIL_TAKEN_MESSAGE, INVALID_CREDENTIALS_MESSAGE, TOO_MANY_LOGINS_MESSAGE
 from src.backend.api.deps import UNAUTHENTICATED_MESSAGE
+from src.backend.app import create_app
 from src.backend.core import security
-from src.backend.models import User
-from tests.conftest import TEST_JWT_SECRET
+from src.backend.models import Base, User
+from tests.conftest import TEST_JWT_SECRET, make_settings
 
 EMAIL = "ali@ornek.com"
 PASSWORD = "cok-gizli-sifre-123"
@@ -272,3 +275,93 @@ def test_sifre_ve_token_loglara_yazilmaz(client: TestClient, caplog: pytest.LogC
     logged = "\n".join(f"{record.getMessage()} {vars(record)}" for record in caplog.records)
     for secret in (PASSWORD, "yanlis-sifre-999", access_token):
         assert secret not in logged
+
+
+# --- Geçersiz girdi ---
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"email": EMAIL, "password": "gizli1"},  # şifre kısa
+        {"password": PASSWORD},  # e-posta eksik: hata gövdenin tamamını kapsar
+    ],
+)
+def test_dogrulama_hatasi_girilen_sifreyi_geri_dondurmez(client: TestClient, body: dict) -> None:
+    response = client.post("/api/auth/register", json=body)
+
+    assert response.status_code == 422
+    assert body["password"] not in response.text
+    assert {"type", "loc", "msg"} <= set(response.json()["detail"][0])
+
+
+@pytest.mark.parametrize("bad_character", [r"\ud800", r"\u0000"], ids=["bozuk-unicode", "nul"])
+@pytest.mark.parametrize(
+    ("path", "field"),
+    [("register", "email"), ("register", "full_name"), ("login", "email")],
+)
+def test_veritabanina_yazilamayan_karakter_422_doner(
+    client: TestClient, path: str, field: str, bad_character: str
+) -> None:
+    fields = {"email": EMAIL, "password": PASSWORD} | {field: "ali@BOZUKornek.com"}
+    body = json.dumps(fields).replace("BOZUK", bad_character)
+
+    response = client.post(f"/api/auth/{path}", content=body, headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", field]
+
+
+@pytest.mark.parametrize("path", ["register", "login"])
+def test_bozuk_unicode_sifre_422_doner(client: TestClient, path: str) -> None:
+    body = rf'{{"email": "{EMAIL}", "password": "{PASSWORD}\ud800"}}'
+
+    response = client.post(f"/api/auth/{path}", content=body, headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 422
+
+
+# --- Giriş deneme sınırı ---
+
+
+@pytest.fixture
+def limited_client() -> Iterator[TestClient]:
+    app = create_app(make_settings(login_rate_limit=3, login_rate_window_seconds=60))
+    Base.metadata.create_all(app.state.engine)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        yield client
+
+
+def test_cok_fazla_hatali_giris_429_doner_ve_dogru_sifre_de_bekler(limited_client: TestClient) -> None:
+    register(limited_client)
+    for _ in range(3):
+        assert login(limited_client, password="yanlis-sifre").status_code == 401
+
+    response = login(limited_client)
+
+    assert response.status_code == 429
+    assert response.json() == {"detail": TOO_MANY_LOGINS_MESSAGE}
+    assert 0 < int(response.headers["Retry-After"]) <= 60
+
+
+def test_basarili_giris_deneme_sayacini_sifirlar(limited_client: TestClient) -> None:
+    register(limited_client)
+    for _ in range(3):
+        login(limited_client, password="yanlis-sifre")
+        login(limited_client, password="yanlis-sifre")
+        assert login(limited_client).status_code == 200
+
+
+def test_giris_siniri_e_posta_basinadir_ve_harf_farkiyla_asilamaz(limited_client: TestClient) -> None:
+    register(limited_client)
+    for email in (EMAIL, EMAIL.upper(), f" {EMAIL} "):
+        login(limited_client, email=email, password="yanlis-sifre")
+
+    assert login(limited_client).status_code == 429
+    assert login(limited_client, email="veli@ornek.com").status_code == 401
+
+
+def test_kayitli_olmayan_e_posta_da_sinira_takilir(limited_client: TestClient) -> None:
+    statuses = [login(limited_client, email="yok@ornek.com").status_code for _ in range(4)]
+
+    assert statuses == [401, 401, 401, 429]
