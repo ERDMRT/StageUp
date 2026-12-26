@@ -35,6 +35,11 @@ class RateLimiter:
             hits.append(now)
             return None
 
+    def reset(self, key: Hashable) -> None:
+        """Anahtarın sayacını sıfırlar."""
+        with self._lock:
+            self._hits.pop(key, None)
+
     def _forget_expired(self, now: float) -> None:
         """Süresi geçen istekleri ve boşalan anahtarları siler; bellek kullanıcı sayısıyla sürekli büyümez."""
         for key in list(self._hits):

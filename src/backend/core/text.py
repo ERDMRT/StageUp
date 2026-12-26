@@ -1,6 +1,11 @@
 import unicodedata
 
 
+def remove_null_characters(value: object) -> object:
+    """PostgreSQL metin sütunları NUL karakterini kabul etmez. Metin olmayan değere dokunmaz."""
+    return value.replace("\x00", "") if isinstance(value, str) else value
+
+
 def fold_text(value: str) -> str:
     """Büyük/küçük harf farkını yok sayan karşılaştırma anahtarı. Yetenek adları her yerde bununla kıyaslanır.
 

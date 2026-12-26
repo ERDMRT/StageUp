@@ -6,8 +6,10 @@
 from fastapi import APIRouter
 
 from src.backend.api.analyses import router as analyses_router
+from src.backend.api.applications import router as applications_router
 from src.backend.api.auth import router as auth_router
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(auth_router)
 api_router.include_router(analyses_router)
+api_router.include_router(applications_router)

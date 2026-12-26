@@ -1,7 +1,7 @@
 {
   "project_name": "Başvurum - YZ destekli staj/iş başvuru takip uygulaması",
-  "live_url": "https://projeniz.onrender.com",
-  "health_endpoint": "https://projeniz.onrender.com/health",
+  "live_url": "https://stageup-y0cv.onrender.com",
+  "health_endpoint": "https://stageup-y0cv.onrender.com/health",
   "repo_url": "https://github.com/ERDMRT/basvurum",
   "ci_run_url": "https://github.com/ERDMRT/basvurum/actions/runs/123456789",
   "demo_video_url": "https://youtu.be/ornek-link",
@@ -32,25 +32,25 @@
     {
       "name": "Arda",
       "student_id": "202XXXX",
-      "github_username": "user2",
+      "github_username": "aarda20056-dot",
       "role": "Backend Altyapı & DB"
     },
     {
       "name": "Hasan",
       "student_id": "202XXXX",
-      "github_username": "user3",
+      "github_username": "HasanMuslim",
       "role": "YZ Entegrasyonu"
     },
     {
       "name": "Hüseyin",
       "student_id": "202XXXX",
-      "github_username": "user4",
+      "github_username": "huseyin-python",
       "role": "Backend İş Mantığı & Test"
     },
     {
       "name": "Mücahit",
       "student_id": "202XXXX",
-      "github_username": "user5",
+      "github_username": "Mucahit7288",
       "role": "Frontend & UX"
     }
   ]

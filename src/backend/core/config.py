@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Kullanıcı başına ilan analizi sınırı; LLM'in ücretsiz kotasını tek kullanıcı tüketemesin.
     analysis_rate_limit: int = Field(default=20, gt=0)
     analysis_rate_window_seconds: int = Field(default=60 * 60, gt=0)
+    # E-posta başına art arda hatalı giriş sınırı; şifre deneme yanılmayla bulunamasın.
+    login_rate_limit: int = Field(default=10, gt=0)
+    login_rate_window_seconds: int = Field(default=15 * 60, gt=0)
 
     @field_validator("log_level", mode="before")
     @classmethod
