@@ -3,8 +3,9 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from src.backend.models import Application
+from src.backend.models import Application, ApplicationStatus
 from src.backend.repositories import applications as application_repository
+from src.backend.services.application_status import ensure_transition_allowed
 
 
 class ApplicationNotFoundError(Exception):
@@ -55,6 +56,17 @@ def update_application(
     application = get_application(session, user_id=user_id, application_id=application_id)
     for field, value in changes.items():
         setattr(application, field, value)
+    session.commit()
+    return application
+
+
+def change_status(
+    session: Session, *, user_id: int, application_id: int, target: ApplicationStatus
+) -> Application:
+    """İzinsiz geçişte `InvalidStatusTransitionError` yükselir ve kayıt değişmez."""
+    application = get_application(session, user_id=user_id, application_id=application_id)
+    ensure_transition_allowed(application.status, target)
+    application.status = target
     session.commit()
     return application
 
