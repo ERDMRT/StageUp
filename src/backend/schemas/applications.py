@@ -1,8 +1,9 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from pydantic import (
     AfterValidator,
+    AwareDatetime,
     BaseModel,
     BeforeValidator,
     ConfigDict,
@@ -36,6 +37,13 @@ def _check_http_url(value: str) -> str:
     return value
 
 
+def _to_utc(value: datetime) -> datetime:
+    try:
+        return value.astimezone(UTC)
+    except OverflowError:
+        raise PydanticCustomError("interview_at", "Geçerli bir tarih girin.") from None
+
+
 # Uzunluk sınırları veritabanı sütunlarıyla aynıdır (models/application.py).
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=NO_NUL)]
 JobUrl = Annotated[
@@ -50,6 +58,10 @@ JobUrl = Annotated[
 Notes = Annotated[
     Annotated[str, StringConstraints(strip_whitespace=True, max_length=10_000, pattern=NO_NUL)] | None,
     BeforeValidator(_blank_to_none),
+]
+# Saat dilimi zorunludur (ör. `Z` ya da `+03:00`); dilimsiz bir saatin hangi an olduğu bilinemez.
+InterviewAt = Annotated[
+    Annotated[AwareDatetime, AfterValidator(_to_utc)] | None, BeforeValidator(_blank_to_none)
 ]
 
 
@@ -70,6 +82,7 @@ class ApplicationUpdateRequest(BaseModel):
     job_url: JobUrl = None
     applied_at: date = None
     notes: Notes = None
+    interview_at: InterviewAt = None
 
 
 class ApplicationStatusRequest(BaseModel):
@@ -86,5 +99,15 @@ class ApplicationResponse(BaseModel):
     applied_at: date
     notes: str | None
     status: ApplicationStatus
+    interview_at: datetime | None
     created_at: datetime
     updated_at: datetime
+
+
+class StatusHistoryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    from_status: ApplicationStatus | None  # başvuru oluşturulurken yazılan ilk kayıtta boş
+    to_status: ApplicationStatus
+    changed_at: datetime
