@@ -33,7 +33,7 @@ def sign_up(client: TestClient, email: str) -> dict[str, str]:
 
 
 def require_endpoints(app: FastAPI, *endpoints: tuple[str, str]) -> None:
-    """Başvuru uçları (K3-02..K3-04) birleşene kadar testi atlar; eklenince test kendiliğinden koşar."""
+    """Henüz birleşmemiş uçları bekleyen testi atlar; uçlar eklenince test kendiliğinden koşar."""
     paths = app.openapi()["paths"]
     # Yol parametresinin adı ({id}, {application_id}) sözleşmenin parçası değildir.
     existing = {(method, path.split("{")[0], path.split("}")[-1]) for path in paths for method in paths[path]}
@@ -43,7 +43,7 @@ def require_endpoints(app: FastAPI, *endpoints: tuple[str, str]) -> None:
         if (method, path.split("{")[0], path.split("}")[-1]) not in existing
     ]
     if missing:
-        pytest.skip(f"Başvuru uçları henüz yok (K3-02..K3-04): {', '.join(missing)}")
+        pytest.skip(f"Uçlar henüz yok: {', '.join(missing)}")
 
 
 def test_saglik_kontrolu_gercek_veritabanina_ulasir(client: TestClient) -> None:
@@ -86,13 +86,7 @@ def test_ayni_anda_gelen_ayni_e_postali_kayitlardan_yalnizca_biri_basarili_olur(
         assert session.scalar(select(func.count()).select_from(User)) == 1
 
 
-def test_kayit_basvuru_ve_durum_degisikligi_akisi(client: TestClient, app: FastAPI) -> None:
-    require_endpoints(
-        app,
-        ("post", APPLICATIONS),
-        ("patch", f"{APPLICATIONS}/{{id}}/status"),
-        ("get", f"{APPLICATIONS}/{{id}}/history"),
-    )
+def test_kayit_basvuru_ve_durum_degisikligi_akisi(client: TestClient) -> None:
     headers = sign_up(client, "ali@ornek.com")
 
     created = client.post(APPLICATIONS, json=APPLICATION_BODY, headers=headers)
@@ -104,10 +98,18 @@ def test_kayit_basvuru_ve_durum_degisikligi_akisi(client: TestClient, app: FastA
         changed = client.patch(f"{url}/status", json={"status": status}, headers=headers)
         assert (changed.status_code, changed.json()["status"]) == (200, status)
 
-    # Ret'ten Mülakat'a dönülemez; durum ve geçmiş değişmez.
+    # Ret'ten Mülakat'a dönülemez; durum değişmez.
     invalid = client.patch(f"{url}/status", json={"status": "interview"}, headers=headers)
     assert invalid.status_code == 422
     assert client.get(url, headers=headers).json()["status"] == "rejected"
+
+
+def test_durum_gecmisi_yalnizca_gecerli_gecisleri_sirayla_tutar(client: TestClient, app: FastAPI) -> None:
+    require_endpoints(app, ("get", f"{APPLICATIONS}/{{id}}/history"))  # K3-04
+    headers = sign_up(client, "ali@ornek.com")
+    url = f"{APPLICATIONS}/{client.post(APPLICATIONS, json=APPLICATION_BODY, headers=headers).json()['id']}"
+    for status, expected in (("interview", 200), ("rejected", 200), ("interview", 422)):
+        assert client.patch(f"{url}/status", json={"status": status}, headers=headers).status_code == expected
 
     history = client.get(f"{url}/history", headers=headers)
     assert history.status_code == 200
@@ -118,8 +120,7 @@ def test_kayit_basvuru_ve_durum_degisikligi_akisi(client: TestClient, app: FastA
     ]
 
 
-def test_baska_kullanicinin_basvurusuna_erisilemez(client: TestClient, app: FastAPI) -> None:
-    require_endpoints(app, ("post", APPLICATIONS), ("get", f"{APPLICATIONS}/{{id}}"))
+def test_baska_kullanicinin_basvurusuna_erisilemez(client: TestClient) -> None:
     ali, veli = sign_up(client, "ali@ornek.com"), sign_up(client, "veli@ornek.com")
     url = f"{APPLICATIONS}/{client.post(APPLICATIONS, json=APPLICATION_BODY, headers=ali).json()['id']}"
 
