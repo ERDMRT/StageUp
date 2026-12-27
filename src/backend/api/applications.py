@@ -6,9 +6,11 @@ from src.backend.api.deps import CurrentUser, SessionDep
 from src.backend.schemas.applications import (
     ApplicationCreateRequest,
     ApplicationResponse,
+    ApplicationStatusRequest,
     ApplicationUpdateRequest,
 )
 from src.backend.services import applications as application_service
+from src.backend.services.application_status import InvalidStatusTransitionError
 
 router = APIRouter(
     prefix="/applications", tags=["başvurular"], responses={401: {"description": "Token yok ya da geçersiz"}}
@@ -70,6 +72,24 @@ def update_application(
         )
     except application_service.ApplicationNotFoundError:
         raise _not_found() from None
+    return ApplicationResponse.model_validate(application)
+
+
+@router.patch("/{application_id}/status", responses=NOT_FOUND_RESPONSE)
+def change_status(
+    application_id: ApplicationId,
+    body: ApplicationStatusRequest,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> ApplicationResponse:
+    try:
+        application = application_service.change_status(
+            session, user_id=current_user.id, application_id=application_id, target=body.status
+        )
+    except application_service.ApplicationNotFoundError:
+        raise _not_found() from None
+    except InvalidStatusTransitionError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from None
     return ApplicationResponse.model_validate(application)
 
 
