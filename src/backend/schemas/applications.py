@@ -72,6 +72,10 @@ class ApplicationUpdateRequest(BaseModel):
     notes: Notes = None
 
 
+class ApplicationStatusRequest(BaseModel):
+    status: ApplicationStatus
+
+
 class ApplicationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
