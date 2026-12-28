@@ -13,3 +13,15 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.coverage.run]
+source = ["src/backend"]
+branch = true
+# Migration'ları Alembic ayrı yükler; doğrulukları test_migrations.py'de sınanır.
+omit = ["src/backend/migrations/*"]
+
+[tool.coverage.report]
+# Hedef: %90. Altına düşen PR CI'da kırmızıya döner.
+fail_under = 90
+show_missing = true
+skip_covered = true

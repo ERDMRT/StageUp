@@ -14,6 +14,17 @@ jobs:
   backend:
     name: Backend (lint + test)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: stageup
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: stageup_test
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U stageup -d stageup_test"
+          --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,8 +47,11 @@ jobs:
       - name: Lint (Ruff)
         run: ruff check .
 
-      - name: Testler (pytest)
-        run: pytest
+      # TEST_DATABASE_URL verilince veritabanı testleri SQLite yerine bu PostgreSQL'de koşar.
+      - name: Testler ve coverage (pytest)
+        env:
+          TEST_DATABASE_URL: postgresql://stageup:ci@localhost:5432/stageup_test
+        run: pytest --cov --cov-report=term-missing
 
   frontend:
     name: Frontend (lint + build)
