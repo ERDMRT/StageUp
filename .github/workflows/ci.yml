@@ -138,6 +138,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Geçici E2E JWT anahtarı üret
+        run: |
+          SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$SECRET"
+          echo "JWT_SECRET=$SECRET" >> "$GITHUB_ENV"
+
       - name: Migration çalıştır
         run: alembic upgrade head
 
@@ -160,8 +166,6 @@ jobs:
 
       - name: E2E sunucusunu başlat ve testleri çalıştır
         run: |
-          JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-          export JWT_SECRET
           python tests/e2e/run_e2e_server.py > e2e_server.log 2>&1 &
           SERVER_PID=$!
           trap "kill $SERVER_PID 2>/dev/null || true" EXIT
