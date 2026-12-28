@@ -1,0 +1,103 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function dragCardToColumn(page: Page, card: Locator, targetColumn: Locator) {
+  const handle = card.getByRole("button", { name: /kartını sürükle/i });
+  const handleBox = await handle.boundingBox();
+  const columnBox = await targetColumn.boundingBox();
+
+  if (!handleBox || !columnBox) {
+    throw new Error("Sürükle-bırak için kart tutamacı veya hedef sütun konumu alınamadı.");
+  }
+
+  const startX = handleBox.x + handleBox.width / 2;
+  const startY = handleBox.y + handleBox.height / 2;
+  const endX = columnBox.x + columnBox.width / 2;
+  const endY = columnBox.y + Math.min(180, columnBox.height / 2);
+
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  // PointerSensor activationConstraint (distance: 6) eşiğini güvenle aşmak için kademeli hareket.
+  await page.mouse.move(startX + 12, startY, { steps: 4 });
+  await page.mouse.move(endX, endY, { steps: 12 });
+  await page.mouse.up();
+}
+
+test("ana kullanıcı akışı: kayıt, başvuru ekleme, sürükle-bırak, 422 hatası ve ilan analizi", async ({
+  page,
+}) => {
+  const uniqueEmail = `e2e-${Date.now()}@stageup.test`;
+
+  // 1. Kayıt ol → otomatik giriş ile Kanban panosu
+  await page.goto("/register");
+  await page.getByLabel(/Ad Soyad/i).fill("E2E Kullanıcısı");
+  await page.getByLabel(/E-posta Adresi/i).fill(uniqueEmail);
+  await page.getByLabel(/^Şifre \*/i).fill("guclu-sifre-123");
+  await page.getByLabel(/Şifre Tekrar/i).fill("guclu-sifre-123");
+  await page.getByRole("button", { name: "Kayıt Ol" }).click();
+
+  await expect(page.getByRole("heading", { name: "Kanban Panosu" })).toBeVisible();
+
+  // 2. Yeni başvuru ekle
+  await page.getByRole("button", { name: "Yeni Başvuru" }).click();
+  await page.getByLabel(/Şirket/i).fill("Aselsan");
+  await page.getByLabel(/Pozisyon/i).fill("Backend Stajyeri");
+  await page.getByRole("button", { name: "Başvuruyu Kaydet" }).click();
+
+  const appliedCol = page.getByTestId("kanban-column-applied");
+  const interviewCol = page.getByTestId("kanban-column-interview");
+  const rejectedCol = page.getByTestId("kanban-column-rejected");
+
+  await expect(appliedCol.getByText("Aselsan")).toBeVisible();
+  const card = appliedCol.locator('[data-testid^="application-card-"]').first();
+  const cardTestId = await card.getAttribute("data-testid");
+  if (!cardTestId) {
+    throw new Error("Oluşturulan başvuru kartının data-testid değeri bulunamadı.");
+  }
+
+  // 3. Geçerli geçiş: Başvuruldu → Mülakat
+  await dragCardToColumn(page, page.getByTestId(cardTestId), interviewCol);
+  await expect(interviewCol.getByTestId(cardTestId)).toBeVisible();
+
+  // 4. Geçerli geçiş: Mülakat → Ret
+  await dragCardToColumn(page, page.getByTestId(cardTestId), rejectedCol);
+  await expect(rejectedCol.getByTestId(cardTestId)).toBeVisible();
+
+  // 5. Geçersiz geçiş: Ret → Mülakat (backend 422 dönmeli, kart Ret sütununda kalmalı)
+  const invalidResponsePromise = page.waitForResponse(
+    (resp) => resp.url().includes("/status") && resp.request().method() === "PATCH",
+  );
+  await dragCardToColumn(page, page.getByTestId(cardTestId), interviewCol);
+  const invalidResponse = await invalidResponsePromise;
+  expect(invalidResponse.status()).toBe(422);
+
+  await expect(page.getByRole("alert")).toContainText("Ret → Mülakat geçişi yapılamaz");
+  await expect(rejectedCol.getByTestId(cardTestId)).toBeVisible();
+
+  // 6. İlan analizi (mock'lu backend)
+  await page.getByRole("link", { name: "İlan Analizi" }).click();
+  await expect(page.getByRole("heading", { name: "İlan Analizi" })).toBeVisible();
+
+  await page.getByLabel(/Yetenek Adı/i).fill("Python");
+  await page.getByRole("button", { name: "Ekle" }).click();
+  await expect(page.getByText("Python")).toBeVisible();
+
+  await page
+    .getByLabel(/İlan Metni/i)
+    .fill(
+      "Backend Geliştirici Stajyeri arıyoruz. Python ve SQL bilgisi zorunludur. Tercihen Docker.",
+    );
+  await page.getByLabel(/Başvuruya Bağla/i).click();
+  await page.getByRole("option", { name: /Aselsan/i }).click();
+  await page.getByRole("button", { name: "Analiz Et" }).click();
+
+  const resultCard = page.getByTestId("analysis-result-card");
+  await expect(resultCard).toBeVisible();
+  await expect(resultCard.getByRole("progressbar")).toBeVisible();
+  await expect(resultCard.getByTestId("matched-skills-list").getByText("Python")).toBeVisible();
+  await expect(
+    resultCard.getByTestId("missing-skills-list").getByText("SQL (Zorunlu)"),
+  ).toBeVisible();
+  await expect(
+    resultCard.getByTestId("missing-skills-list").getByText("Docker (Tercih)"),
+  ).toBeVisible();
+});
