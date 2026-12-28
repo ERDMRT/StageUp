@@ -31,8 +31,9 @@ test("ana kullanıcı akışı: kayıt, başvuru ekleme, sürükle-bırak, 422 h
   await page.goto("/register");
   await page.getByLabel(/Ad Soyad/i).fill("E2E Kullanıcısı");
   await page.getByLabel(/E-posta Adresi/i).fill(uniqueEmail);
-  await page.getByLabel(/^Şifre \*/i).fill("guclu-sifre-123");
-  await page.getByLabel(/Şifre Tekrar/i).fill("guclu-sifre-123");
+  // Chromium, MUI'nin zorunlu yıldızını (aria-hidden) erişilebilir addan hariç tutar.
+  await page.locator('input[name="password"]').fill("guclu-sifre-123");
+  await page.locator('input[name="passwordConfirm"]').fill("guclu-sifre-123");
   await page.getByRole("button", { name: "Kayıt Ol" }).click();
 
   await expect(page.getByRole("heading", { name: "Kanban Panosu" })).toBeVisible();
