@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="780" fill="#f1f5f9"/>
+
+  <!-- Başlık Şeridi -->
+  <rect x="0" y="0" width="1280" height="56" fill="#1e293b"/>
+  <text x="32" y="35" fill="#f8fafc" font-size="20" font-weight="700">StageUp — Ekran 2: Kanban Panosu (/)</text>
+  <rect x="1062" y="14" width="186" height="28" rx="14" fill="#334155"/>
+  <text x="1155" y="33" fill="#e2e8f0" font-size="13" text-anchor="middle">K5-01 · Wireframe 02</text>
+
+  <!-- Uygulama Üst Menüsü (AppBar) -->
+  <g transform="translate(28, 76)">
+    <rect width="1224" height="56" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="18" y="12" width="32" height="32" rx="7" fill="#4f46e5"/>
+    <text x="34" y="34" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">SU</text>
+    <text x="60" y="34" fill="#0f172a" font-size="17" font-weight="700">StageUp</text>
+
+    <rect x="180" y="12" width="140" height="32" rx="8" fill="#eef2ff"/>
+    <text x="250" y="33" fill="#4338ca" font-size="13.5" font-weight="700" text-anchor="middle">Kanban Panosu</text>
+    <text x="380" y="33" fill="#64748b" font-size="13.5" font-weight="600" text-anchor="middle">İlan Analizi</text>
+
+    <text x="1040" y="33" fill="#475569" font-size="13" text-anchor="end">mucahit@stageup.app</text>
+    <rect x="1064" y="12" width="140" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="1134" y="33" fill="#334155" font-size="13" font-weight="600" text-anchor="middle">Çıkış Yap</text>
+  </g>
+
+  <!-- Sayfa Başlığı + Yeni Başvuru Butonu -->
+  <text x="32" y="172" fill="#0f172a" font-size="22" font-weight="700">Başvuru Panosu</text>
+  <text x="32" y="192" fill="#64748b" font-size="13">Kartları sürükleyip bırakarak aşamalarını güncelleyin. Kurallara aykırı geçişler reddedilir.</text>
+  <rect x="1084" y="148" width="168" height="40" rx="8" fill="#4f46e5"/>
+  <text x="1168" y="173" fill="#ffffff" font-size="13.5" font-weight="700" text-anchor="middle">+ Yeni Başvuru</text>
+
+  <!-- 422 Geçersiz Geçiş Uyarı Banner'ı -->
+  <g transform="translate(28, 208)">
+    <rect width="1224" height="48" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.3"/>
+    <circle cx="26" cy="24" r="10" fill="#dc2626"/>
+    <text x="26" y="28" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">!</text>
+    <text x="48" y="29" fill="#991b1b" font-size="13" font-weight="600">
+      422 Geçersiz Geçiş: Ret → Mülakat geçişi yapılamaz. Ret son durumdur, değiştirilemez. (Kart eski sütununa geri döndü.)
+    </text>
+    <text x="1202" y="29" fill="#991b1b" font-size="14" font-weight="700" text-anchor="end">×</text>
+  </g>
+
+  <!-- Sütun 1: Başvuruldu -->
+  <g transform="translate(28, 274)">
+    <rect width="290" height="432" rx="12" fill="#e2e8f0" fill-opacity="0.55" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="12" y="12" width="12" height="12" rx="3" fill="#3b82f6"/>
+    <text x="32" y="23" fill="#0f172a" font-size="14.5" font-weight="700">Başvuruldu</text>
+    <rect x="250" y="8" width="28" height="22" rx="11" fill="#dbeafe"/>
+    <text x="264" y="23" fill="#1d4ed8" font-size="12" font-weight="700" text-anchor="middle">2</text>
+
+    <!-- Kart 1 -->
+    <g transform="translate(12, 44)">
+      <rect width="266" height="128" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+      <text x="14" y="26" fill="#0f172a" font-size="14" font-weight="700">Trendyol</text>
+      <text x="14" y="46" fill="#475569" font-size="12.5">Frontend Stajyeri</text>
+      <text x="14" y="70" fill="#64748b" font-size="11.5">Başvuru: 2026-12-20</text>
+      <line x1="14" y1="84" x2="252" y2="84" stroke="#f1f5f9"/>
+      <text x="14" y="108" fill="#4f46e5" font-size="11.5" font-weight="600">Detay</text>
+      <text x="72" y="108" fill="#0f766e" font-size="11.5" font-weight="600">İlan Analizi</text>
+      <text x="252" y="108" fill="#94a3b8" font-size="11.5" text-anchor="end">⋮⋮</text>
+    </g>
+
+    <!-- Kart 2 (Sürükleniyor örneği) -->
+    <g transform="translate(12, 186)">
+      <rect width="266" height="128" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <text x="14" y="26" fill="#0f172a" font-size="14" font-weight="700">Aselsan</text>
+      <text x="14" y="46" fill="#475569" font-size="12.5">Yazılım Geliştirme Stajyeri</text>
+      <text x="14" y="70" fill="#64748b" font-size="11.5">Başvuru: 2026-12-22</text>
+      <rect x="14" y="88" width="122" height="22" rx="11" fill="#eef2ff"/>
+      <text x="75" y="103" fill="#4338ca" font-size="11" font-weight="600" text-anchor="middle">Sürükleniyor →</text>
+    </g>
+  </g>
+
+  <!-- Sütun 2: Mülakat (Bırakma hedefi vurgulu) -->
+  <g transform="translate(339, 274)">
+    <rect width="290" height="432" rx="12" fill="#fefce8" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/>
+    <rect x="12" y="12" width="12" height="12" rx="3" fill="#f59e0b"/>
+    <text x="32" y="23" fill="#0f172a" font-size="14.5" font-weight="700">Mülakat</text>
+    <rect x="250" y="8" width="28" height="22" rx="11" fill="#fef3c7"/>
+    <text x="264" y="23" fill="#b45309" font-size="12" font-weight="700" text-anchor="middle">1</text>
+
+    <g transform="translate(12, 44)">
+      <rect width="266" height="136" rx="10" fill="#ffffff" stroke="#fde68a" filter="url(#cardShadow)"/>
+      <text x="14" y="26" fill="#0f172a" font-size="14" font-weight="700">Hepsiburada</text>
+      <text x="14" y="46" fill="#475569" font-size="12.5">Backend Geliştirici Stajyeri</text>
+      <text x="14" y="70" fill="#64748b" font-size="11.5">Başvuru: 2026-12-10</text>
+      <rect x="14" y="82" width="160" height="20" rx="6" fill="#fef3c7"/>
+      <text x="22" y="96" fill="#92400e" font-size="11" font-weight="600">Mülakat: 2027-01-05 14:00</text>
+      <text x="14" y="122" fill="#4f46e5" font-size="11.5" font-weight="600">Detay</text>
+      <text x="72" y="122" fill="#0f766e" font-size="11.5" font-weight="600">İlan Analizi</text>
+    </g>
+
+    <rect x="12" y="196" width="266" height="72" rx="10" fill="#fef3c7" fill-opacity="0.5" stroke="#f59e0b" stroke-dasharray="4 4"/>
+    <text x="145" y="237" fill="#b45309" font-size="12.5" font-weight="600" text-anchor="middle">Buraya bırak: PATCH /status</text>
+  </g>
+
+  <!-- Sütun 3: Teklif (Boş Sütun Durumu) -->
+  <g transform="translate(650, 274)">
+    <rect width="290" height="432" rx="12" fill="#e2e8f0" fill-opacity="0.55" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="12" y="12" width="12" height="12" rx="3" fill="#10b981"/>
+    <text x="32" y="23" fill="#0f172a" font-size="14.5" font-weight="700">Teklif</text>
+    <rect x="250" y="8" width="28" height="22" rx="11" fill="#d1fae5"/>
+    <text x="264" y="23" fill="#047857" font-size="12" font-weight="700" text-anchor="middle">0</text>
+
+    <rect x="16" y="48" width="258" height="104" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 5"/>
+    <text x="145" y="96" fill="#64748b" font-size="13" font-weight="600" text-anchor="middle">Bu sütunda başvuru yok</text>
+    <text x="145" y="116" fill="#94a3b8" font-size="11.5" text-anchor="middle">Mülakat aşamasındaki kartı taşıyın</text>
+  </g>
+
+  <!-- Sütun 4: Ret (Son Durum) -->
+  <g transform="translate(962, 274)">
+    <rect width="290" height="432" rx="12" fill="#e2e8f0" fill-opacity="0.55" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="12" y="12" width="12" height="12" rx="3" fill="#ef4444"/>
+    <text x="32" y="23" fill="#0f172a" font-size="14.5" font-weight="700">Ret</text>
+    <rect x="250" y="8" width="28" height="22" rx="11" fill="#fee2e2"/>
+    <text x="264" y="23" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">1</text>
+
+    <g transform="translate(12, 44)">
+      <rect width="266" height="120" rx="10" fill="#ffffff" stroke="#fecaca" filter="url(#cardShadow)"/>
+      <text x="14" y="26" fill="#0f172a" font-size="14" font-weight="700">Örnek Teknoloji</text>
+      <text x="14" y="46" fill="#475569" font-size="12.5">Veri Analizi Stajyeri</text>
+      <text x="14" y="70" fill="#64748b" font-size="11.5">Başvuru: 2026-12-01</text>
+      <rect x="14" y="84" width="132" height="20" rx="10" fill="#fee2e2"/>
+      <text x="80" y="98" fill="#b91c1c" font-size="10.5" font-weight="700" text-anchor="middle">Son durum (değiştirilemez)</text>
+    </g>
+  </g>
+
+  <!-- Alt Durum Notu -->
+  <text x="32" y="746" fill="#475569" font-size="12.5" font-weight="600">
+    Diğer Durumlar: Yükleniyor durumunda her sütunda 2'şer Skeleton kart · Hiç başvuru yoksa merkezde "İlk Başvurunu Ekle" boş durum kartı · Mobilde yatay kaydırmalı/alt alta sütun düzeni
+  </text>
+</svg>
