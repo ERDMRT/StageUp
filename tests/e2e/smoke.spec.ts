@@ -25,7 +25,7 @@ async function dragCardToColumn(page: Page, card: Locator, targetColumn: Locator
 test("ana kullanıcı akışı: kayıt, başvuru ekleme, sürükle-bırak, 422 hatası ve ilan analizi", async ({
   page,
 }) => {
-  const uniqueEmail = `e2e-${Date.now()}@stageup.test`;
+  const uniqueEmail = `e2e-${Date.now()}@ornek.com`;
 
   // 1. Kayıt ol → otomatik giriş ile Kanban panosu
   await page.goto("/register");
@@ -56,11 +56,19 @@ test("ana kullanıcı akışı: kayıt, başvuru ekleme, sürükle-bırak, 422 h
   }
 
   // 3. Geçerli geçiş: Başvuruldu → Mülakat
+  const toInterviewPromise = page.waitForResponse(
+    (resp) => resp.url().includes("/status") && resp.request().method() === "PATCH",
+  );
   await dragCardToColumn(page, page.getByTestId(cardTestId), interviewCol);
+  expect((await toInterviewPromise).status()).toBe(200);
   await expect(interviewCol.getByTestId(cardTestId)).toBeVisible();
 
   // 4. Geçerli geçiş: Mülakat → Ret
+  const toRejectedPromise = page.waitForResponse(
+    (resp) => resp.url().includes("/status") && resp.request().method() === "PATCH",
+  );
   await dragCardToColumn(page, page.getByTestId(cardTestId), rejectedCol);
+  expect((await toRejectedPromise).status()).toBe(200);
   await expect(rejectedCol.getByTestId(cardTestId)).toBeVisible();
 
   // 5. Geçersiz geçiş: Ret → Mülakat (backend 422 dönmeli, kart Ret sütununda kalmalı)
@@ -75,12 +83,12 @@ test("ana kullanıcı akışı: kayıt, başvuru ekleme, sürükle-bırak, 422 h
   await expect(rejectedCol.getByTestId(cardTestId)).toBeVisible();
 
   // 6. İlan analizi (mock'lu backend)
-  await page.getByRole("link", { name: "İlan Analizi" }).click();
+  await page.locator("header").getByRole("link", { name: "İlan Analizi" }).click();
   await expect(page.getByRole("heading", { name: "İlan Analizi" })).toBeVisible();
 
   await page.getByLabel(/Yetenek Adı/i).fill("Python");
   await page.getByRole("button", { name: "Ekle" }).click();
-  await expect(page.getByText("Python")).toBeVisible();
+  await expect(page.getByText("Python", { exact: true })).toBeVisible();
 
   await page
     .getByLabel(/İlan Metni/i)
