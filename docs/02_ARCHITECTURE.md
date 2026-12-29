@@ -189,12 +189,12 @@ erDiagram
 |---|---|---|---|---|---|
 | `GET` | `/api/applications` | Kullanıcının tüm başvuruları. | JWT | `200` | `401` |
 | `POST` | `/api/applications` | Başvuru oluşturur; durum `applied` başlar. | JWT | `201` | `401`, `422` |
-| `GET` | `/api/applications/upcoming` | Mülakat tarihi yaklaşan başvurular, tarihe göre sıralı. | JWT | `200` | `401` |
+| `GET` | `/api/applications/upcoming` | Mülakatı henüz gelmemiş ve sonuçlanmamış (Teklif ya da Ret olmayan) başvurular, mülakat tarihine göre sıralı. | JWT | `200` | `401` |
 | `GET` | `/api/applications/{id}` | Tek başvuru. | JWT | `200` | `401`, `404` |
-| `PATCH` | `/api/applications/{id}` | Şirket, pozisyon, link, tarih, not ve mülakat tarihini günceller. Durumu değiştirmez. | JWT | `200` | `401`, `404`, `422` |
+| `PATCH` | `/api/applications/{id}` | Şirket, pozisyon, link, tarih, not ve mülakat tarihini günceller. Mülakat tarihi saat dilimiyle gönderilir (ör. `2027-01-15T14:30:00+03:00`). Durumu değiştirmez. | JWT | `200` | `401`, `404`, `422` |
 | `DELETE` | `/api/applications/{id}` | Başvuruyu ve durum geçmişini siler. | JWT | `204` | `401`, `404` |
 | `PATCH` | `/api/applications/{id}/status` | Durumu değiştirir ve geçmişe kayıt ekler. | JWT | `200` | `401`, `404`, `422` geçersiz geçiş (ör. Ret → Mülakat) |
-| `GET` | `/api/applications/{id}/history` | Başvurunun durum geçmişi. | JWT | `200` | `401`, `404` |
+| `GET` | `/api/applications/{id}/history` | Başvurunun durum geçmişi, eskiden yeniye: `from_status`, `to_status`, `changed_at`. | JWT | `200` | `401`, `404` |
 
 ### Yetenek profili
 
