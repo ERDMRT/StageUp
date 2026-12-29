@@ -1,6 +1,7 @@
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import SearchIcon from "@mui/icons-material/Search";
 import {
   AppBar,
   Avatar,
@@ -12,7 +13,9 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import { useEffect, useState } from "react";
 import { Link as RouterLink, Outlet, useLocation } from "react-router-dom";
+import { fetchJobSearchAvailability } from "../api/jobs";
 import { useAuth } from "../auth/AuthContext";
 import { BrandMark } from "./BrandMark";
 
@@ -30,7 +33,20 @@ export function AppLayout() {
 
   const isBoardActive = location.pathname === "/";
   const isAnalysisActive = location.pathname.startsWith("/analyses");
+  const isJobSearchActive = location.pathname.startsWith("/jobs");
   const displayName = user?.full_name || user?.email || "";
+
+  // Sunucuda anahtar tanımlı değilse ilan araması kapalıdır; bağlantısı da gösterilmez.
+  const [jobSearchAvailable, setJobSearchAvailable] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetchJobSearchAvailability()
+      .then((available) => active && setJobSearchAvailable(available))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -125,6 +141,31 @@ export function AppLayout() {
               >
                 İlan Analizi
               </Button>
+              {jobSearchAvailable && (
+                <Button
+                  component={RouterLink}
+                  to="/jobs"
+                  size="small"
+                  startIcon={<SearchIcon sx={{ fontSize: 17 }} />}
+                  sx={{
+                    // Dar ekranda üst menüye üçüncü bağlantı sığmıyor.
+                    display: { xs: "none", md: "inline-flex" },
+                    px: 1.5,
+                    py: 0.55,
+                    borderRadius: 1.75,
+                    fontSize: "0.84rem",
+                    bgcolor: isJobSearchActive ? "#FFFFFF" : "transparent",
+                    color: isJobSearchActive ? "text.primary" : "text.secondary",
+                    boxShadow: isJobSearchActive ? "0 1px 2px rgba(17, 24, 28, 0.08)" : "none",
+                    "&:hover": {
+                      bgcolor: isJobSearchActive ? "#FFFFFF" : "rgba(255, 255, 255, 0.55)",
+                      color: "text.primary",
+                    },
+                  }}
+                >
+                  İlan Ara
+                </Button>
+              )}
             </Stack>
 
             <Stack direction="row" spacing={1.25} alignItems="center">

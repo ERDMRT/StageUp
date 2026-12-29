@@ -6,7 +6,7 @@ Bu doküman StageUp'ın bileşenlerini, veritabanı şemasını, API sözleşmes
 
 ## Sistem Mimarisi
 
-StageUp tek bir Docker imajı olarak çalışır: FastAPI hem JSON API'yi hem de derlenmiş React arayüzünü sunar. Kalıcı veri PostgreSQL'de durur; ilan analizi için dışarıya yalnızca LLM sağlayıcısına çıkılır.
+StageUp tek bir Docker imajı olarak çalışır: FastAPI hem JSON API'yi hem de derlenmiş React arayüzünü sunar. Kalıcı veri PostgreSQL'de durur; dışarıya yalnızca ilan analizi için LLM sağlayıcısına ve ilan araması için Jooble'a çıkılır.
 
 ```mermaid
 flowchart LR
@@ -20,11 +20,13 @@ flowchart LR
             repos["repositories/<br/>veritabanı sorguları"]
             models["models/<br/>SQLAlchemy modelleri"]
             llm["services/llm_client<br/>LLMClient arayüzü"]
+            search["services/job_search<br/>JoobleClient"]
         end
     end
 
     db[("PostgreSQL<br/>canlıda Neon")]
     provider["LLM sağlayıcısı<br/>ADR-02"]
+    jooble["Jooble API<br/>ilan araması"]
     ci["GitHub Actions<br/>lint, test, build"]
 
     user -->|HTTPS| spa
@@ -35,6 +37,8 @@ flowchart LR
     models -->|SQL| db
     services --> llm
     llm -->|HTTPS| provider
+    api --> search
+    search -->|HTTPS| jooble
     ci -.->|"main'e birleşince deploy"| render
 ```
 
@@ -50,6 +54,7 @@ flowchart LR
 | `schemas/` | Pydantic şemaları: API gövdeleri ve LLM çıktısının doğrulaması. | `src/backend/schemas/` |
 | `prompts/` | LLM prompt dosyaları. Kodun içine gömülmez. | `src/backend/prompts/` |
 | LLM istemcisi | `LLMClient` arayüzü ve sağlayıcıya özel gerçeklemesi. Testlerde sahtesi kullanılır. | `src/backend/services/llm_client.py` |
+| İlan arama istemcisi | Jooble'ın resmî API'sinde arama yapar, sonucu temizler. Yalnızca arama metni gönderilir, sonuçlar kaydedilmez. `JOOBLE_API_KEY` yoksa özellik kapalıdır. | `src/backend/services/job_search.py` |
 
 Bağımlılık yönü tektir: `api → services → repositories → models`. Bir katman yalnızca bir altındakini çağırır; router içinde doğrudan veritabanı sorgusu yazılmaz.
 
@@ -70,7 +75,7 @@ Bağımlılık yönü tektir: `api → services → repositories → models`. Bi
 - **Hata biçimi:** Tüm hatalar `{"detail": "..."}` gövdesiyle döner. Doğrulama hatalarında (`422`) `detail`, FastAPI'nin alan bazlı hata listesidir; girilen değer yanıta yazılmaz. Beklenmeyen hatalar global yakalayıcıda loglanır ve iç ayrıntı sızdırmadan `500` döner.
 - **Loglama:** Loglar JSON biçiminde standart çıktıya yazılır. İlan metni, ham LLM yanıtı, şifre ve token loglanmaz.
 - **Migration:** Container açılırken `alembic upgrade head` çalışır; uygulama ancak şema güncelse istek kabul eder.
-- **Güvenlik:** CORS yalnızca arayüzün adresine açıktır. `POST /api/analyses` kullanıcı başına, `POST /api/auth/login` e-posta başına istek sınırına tabidir. CI'da gizli anahtar taraması çalışır.
+- **Güvenlik:** CORS yalnızca arayüzün adresine açıktır. `POST /api/analyses` ve `GET /api/jobs` kullanıcı başına, `POST /api/auth/login` e-posta başına istek sınırına tabidir. CI'da gizli anahtar taraması çalışır.
 
 ### Dağıtım
 
@@ -213,6 +218,15 @@ erDiagram
 | `PATCH` | `/api/analyses/{id}` | Var olan analizi bir başvuruya bağlar. | JWT | `200` | `401`, `404`, `409` başvurunun zaten bir analizi var, `422` |
 
 `GET /api/analyses/{id}` ve `PATCH /api/analyses/{id}` görev kartlarında tanımlı değildir; "analizi bir başvuruya bağlama" (K5-04) için önerilmiştir ve K2-02 ile K5-04 sırasında kesinleşecektir.
+
+### İlan arama
+
+| Metot | Yol | Açıklama | Kimlik | Başarılı | Hata |
+|---|---|---|---|---|---|
+| `GET` | `/api/jobs` | Jooble'da ilan arar, ilk sonuç sayfasını döner. Sorgu: `keywords` (zorunlu), `location` (boşsa tüm Türkiye). `snippet` yalnızca özettir; uyum yüzdesi bundan hesaplanmaz. | JWT | `200` | `401`, `422`, `429` istek sınırı aşıldı, `503` arama kapalı ya da Jooble'a ulaşılamadı |
+| `GET` | `/api/jobs/availability` | İlan aramasının açık olup olmadığı: `{"available": true}`. Arayüz, kapalıysa menü bağlantısını göstermez. | JWT | `200` | `401` |
+
+Jooble'ın ücretsiz planı anahtar başına günde 100 istek verir ve bu kota bütün kullanıcılarca paylaşılır; kullanıcı başına saatte 10 arama sınırı bu yüzden vardır.
 
 ## Mimari Kararlar (ADR)
 ### ADR-01: Veritabanı olarak PostgreSQL (SQLite yerine)
