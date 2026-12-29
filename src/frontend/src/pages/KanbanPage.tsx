@@ -19,7 +19,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchApplications,
   updateApplicationStatus,
@@ -37,6 +37,8 @@ const VALID_STATUSES = new Set<ApplicationStatus>(
 
 export function KanbanPage() {
   const [applications, setApplications] = useState<Application[]>([]);
+  const applicationsRef = useRef<Application[]>([]);
+  applicationsRef.current = applications;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [transitionError, setTransitionError] = useState<string | null>(null);
@@ -89,14 +91,16 @@ export function KanbanPage() {
 
   const handleMoveStatus = useCallback(
     async (applicationId: number, targetStatus: ApplicationStatus) => {
-      const previous = applications;
-      const targetItem = previous.find((item) => item.id === applicationId);
+      const targetItem = applicationsRef.current.find(
+        (item) => item.id === applicationId,
+      );
       if (!targetItem || targetItem.status === targetStatus) {
         return;
       }
 
+      const previousStatus = targetItem.status;
       setTransitionError(null);
-      // İyimser güncelleme: kart hemen yeni sütuna geçer, hata gelirse eski yerine döner.
+      // İyimser güncelleme: kart hemen yeni sütuna geçer, hata gelirse yalnızca bu kart eski yerine döner.
       setApplications((current) =>
         current.map((item) =>
           item.id === applicationId ? { ...item, status: targetStatus } : item,
@@ -109,8 +113,12 @@ export function KanbanPage() {
           current.map((item) => (item.id === updated.id ? updated : item)),
         );
       } catch (err) {
-        // 422 veya diğer hatalarda kartı eski sütununa geri al.
-        setApplications(previous);
+        // 422 veya diğer hatalarda eşzamanlı taşınan diğer kartları bozmadan yalnızca hatalı kartı geri al.
+        setApplications((current) =>
+          current.map((item) =>
+            item.id === applicationId ? { ...item, status: previousStatus } : item,
+          ),
+        );
         if (err instanceof ApiError) {
           setTransitionError(err.message);
         } else {
@@ -118,7 +126,7 @@ export function KanbanPage() {
         }
       }
     },
-    [applications],
+    [],
   );
 
   function handleDragStart(event: DragStartEvent) {
