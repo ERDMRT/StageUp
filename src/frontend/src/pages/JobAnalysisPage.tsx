@@ -1,4 +1,5 @@
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import {
   Alert,
   Box,
@@ -21,9 +22,31 @@ import { fetchApplications } from "../api/applications";
 import { ApiError } from "../api/client";
 import { AnalysisResultCard } from "../components/analysis/AnalysisResultCard";
 import { SkillsPanel } from "../components/analysis/SkillsPanel";
+import { MONO_FONT_FAMILY } from "../theme/theme";
 import type { AnalysisResponse, Application } from "../types/api";
 
 const MAX_JOB_TEXT_LENGTH = 20_000;
+
+const SAMPLE_JOB_TEXT =
+  "Backend Geliştirici Stajyeri arıyoruz. Python ve SQL bilgisi zorunludur. Tercihen FastAPI ve Docker bilmelisin. En az 3 ay proje deneyimi bekliyoruz.";
+
+const EMPTY_STEPS = [
+  {
+    step: "01",
+    title: "İlan metnini yapıştır",
+    desc: "Zorunlu ve tercih edilen yetenekler otomatik ayrıştırılır.",
+  },
+  {
+    step: "02",
+    title: "Profilinle eşleştir",
+    desc: "Yetenek listen yalnızca uygulama içinde skorlanır.",
+  },
+  {
+    step: "03",
+    title: "Eksiklerini gör",
+    desc: "Uyum yüzdesiyle başvurmadan önce hazırlık planını çıkar.",
+  },
+];
 
 export function JobAnalysisPage() {
   const [searchParams] = useSearchParams();
@@ -109,17 +132,19 @@ export function JobAnalysisPage() {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h5">İlan Analizi</Typography>
-        <Typography variant="body2" color="text.secondary">
-          İlan metnini yapıştırın; zorunlu ve tercih edilen yetenekler
-          çıkarılarak profilinizle uyum yüzdesi hesaplansın.
+        <Typography variant="h5" sx={{ fontSize: "1.6rem" }}>
+          İlan Analizi
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35 }}>
+          İlan metnini yapıştır; zorunlu ve tercih edilen yetenekler çıkarılarak
+          profilinle uyum yüzdesi hesaplansın.
         </Typography>
       </Box>
 
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "1.1fr 0.9fr" },
+          gridTemplateColumns: { xs: "1fr", lg: "1.08fr 0.92fr" },
           gap: 3,
           alignItems: "start",
         }}
@@ -132,11 +157,31 @@ export function JobAnalysisPage() {
               borderRadius: 3,
               border: "1px solid",
               borderColor: "divider",
+              bgcolor: "#FFFFFF",
             }}
           >
             <Box component="form" onSubmit={handleSubmit} noValidate>
               <Stack spacing={2.25}>
-                <Typography variant="h6">İlan Metnini Analiz Et</Typography>
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  flexWrap="wrap"
+                  gap={1}
+                >
+                  <Typography variant="h6">İlan Metnini Analiz Et</Typography>
+                  <Button
+                    type="button"
+                    size="small"
+                    variant="outlined"
+                    startIcon={<DescriptionOutlinedIcon sx={{ fontSize: 15 }} />}
+                    onClick={() => setJobText(SAMPLE_JOB_TEXT)}
+                    disabled={submitting}
+                    sx={{ fontSize: "0.78rem", py: 0.4 }}
+                  >
+                    Örnek İlan Doldur
+                  </Button>
+                </Stack>
 
                 {error && (
                   <Alert
@@ -148,20 +193,35 @@ export function JobAnalysisPage() {
                   </Alert>
                 )}
 
-                <TextField
-                  label="İlan Metni"
-                  placeholder="İş veya staj ilanının tam metnini buraya yapıştırın..."
-                  multiline
-                  minRows={7}
-                  maxRows={14}
-                  required
-                  fullWidth
-                  value={jobText}
-                  onChange={(e) => setJobText(e.target.value)}
-                  disabled={submitting}
-                  inputProps={{ maxLength: MAX_JOB_TEXT_LENGTH }}
-                  helperText={`${jobText.length} / ${MAX_JOB_TEXT_LENGTH.toLocaleString("tr-TR")} karakter`}
-                />
+                <Box>
+                  <TextField
+                    label="İlan Metni"
+                    placeholder="İş veya staj ilanının tam metnini buraya yapıştır..."
+                    multiline
+                    minRows={7}
+                    maxRows={14}
+                    required
+                    fullWidth
+                    value={jobText}
+                    onChange={(e) => setJobText(e.target.value)}
+                    disabled={submitting}
+                    inputProps={{ maxLength: MAX_JOB_TEXT_LENGTH }}
+                  />
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{
+                      fontFamily: MONO_FONT_FAMILY,
+                      fontVariantNumeric: "tabular-nums",
+                      display: "block",
+                      textAlign: "right",
+                      mt: 0.6,
+                    }}
+                  >
+                    {jobText.length.toLocaleString("tr-TR")} /{" "}
+                    {MAX_JOB_TEXT_LENGTH.toLocaleString("tr-TR")}
+                  </Typography>
+                </Box>
 
                 {applicationsLoadError && (
                   <Alert severity="warning">
@@ -192,13 +252,17 @@ export function JobAnalysisPage() {
 
                 {submitting && (
                   <Box>
-                    <LinearProgress aria-label="İlan analiz ediliyor" />
+                    <LinearProgress
+                      color="secondary"
+                      aria-label="İlan analiz ediliyor"
+                      sx={{ borderRadius: 4 }}
+                    />
                     <Typography
                       variant="caption"
                       color="text.secondary"
-                      sx={{ display: "block", mt: 0.5 }}
+                      sx={{ display: "block", mt: 0.6 }}
                     >
-                      İlan yapay zeka ile inceleniyor, lütfen bekleyin...
+                      İlan yapay zeka ile inceleniyor, lütfen bekle...
                     </Typography>
                   </Box>
                 )}
@@ -209,6 +273,7 @@ export function JobAnalysisPage() {
                     variant="contained"
                     size="large"
                     disabled={submitting}
+                    sx={{ px: 3 }}
                     startIcon={
                       submitting ? (
                         <CircularProgress size={18} color="inherit" />
@@ -227,7 +292,7 @@ export function JobAnalysisPage() {
           <SkillsPanel />
         </Stack>
 
-        <Box>
+        <Box sx={{ position: { lg: "sticky" }, top: { lg: 82 } }}>
           {result ? (
             <AnalysisResultCard
               result={result}
@@ -237,27 +302,73 @@ export function JobAnalysisPage() {
             <Paper
               elevation={0}
               sx={{
-                p: 4,
+                p: 3.5,
                 borderRadius: 3,
-                border: "1px dashed",
+                border: "1px solid",
                 borderColor: "divider",
-                textAlign: "center",
+                bgcolor: "#FFFFFF",
               }}
             >
-              <Stack spacing={1.25} alignItems="center">
-                <AutoAwesomeOutlinedIcon
-                  sx={{ fontSize: 40, color: "text.disabled" }}
-                />
-                <Typography variant="h6">Henüz analiz sonucu yok</Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  maxWidth={360}
-                >
-                  Soldaki alana bir ilan metni yapıştırıp &quot;Analiz Et&quot;
-                  butonuna bastığınızda uyum yüzdesi, eşleşen ve eksik
-                  yetenekler burada görüntülenecektir.
-                </Typography>
+              <Stack spacing={2.5}>
+                <Stack spacing={0.5}>
+                  <Typography
+                    variant="overline"
+                    sx={{
+                      fontFamily: MONO_FONT_FAMILY,
+                      color: "secondary.dark",
+                      fontSize: "0.68rem",
+                      letterSpacing: "0.08em",
+                    }}
+                  >
+                    NASIL ÇALIŞIR?
+                  </Typography>
+                  <Typography variant="h6">Henüz analiz sonucu yok</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Sol taraftan bir ilan metni gönderdiğinde profil uyumun ve
+                    eksik yeteneklerin burada görünecek.
+                  </Typography>
+                </Stack>
+
+                <Stack spacing={1.5}>
+                  {EMPTY_STEPS.map((item) => (
+                    <Stack
+                      key={item.step}
+                      direction="row"
+                      spacing={1.5}
+                      alignItems="flex-start"
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: "#FAF9F6",
+                        border: "1px solid #F0EEE7",
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: MONO_FONT_FAMILY,
+                          fontSize: "0.75rem",
+                          fontWeight: 600,
+                          color: "secondary.dark",
+                          bgcolor: "#CCFBF1",
+                          px: 0.75,
+                          py: 0.25,
+                          borderRadius: 1,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {item.step}
+                      </Typography>
+                      <Box>
+                        <Typography variant="subtitle2" fontWeight={700}>
+                          {item.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {item.desc}
+                        </Typography>
+                      </Box>
+                    </Stack>
+                  ))}
+                </Stack>
               </Stack>
             </Paper>
           )}

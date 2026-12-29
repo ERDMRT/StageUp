@@ -1,20 +1,24 @@
-import { useState, type FormEvent } from "react";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import {
   Alert,
   Box,
   Button,
   CircularProgress,
-  Container,
   Divider,
+  IconButton,
+  InputAdornment,
   Link,
-  Paper,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import { useState, type FormEvent } from "react";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { AuthShowcasePanel } from "../components/auth/AuthShowcasePanel";
+import { BrandMark } from "../components/BrandMark";
 import { resolveRedirectTarget } from "../utils/redirect";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,6 +32,7 @@ export function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -76,40 +81,35 @@ export function RegisterPage() {
     <Box
       sx={{
         minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        py: 6,
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: "1.05fr 1fr" },
+        bgcolor: "background.default",
       }}
     >
-      <Container maxWidth="xs">
-        <Paper
-          elevation={0}
-          sx={{
-            p: 4,
-            borderRadius: 3,
-            border: "1px solid",
-            borderColor: "divider",
-          }}
-        >
+      <AuthShowcasePanel />
+
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          px: { xs: 3, sm: 6 },
+          py: 6,
+        }}
+      >
+        <Box sx={{ width: "100%", maxWidth: 400 }}>
           <Stack spacing={3}>
-            <Stack spacing={1} alignItems="center" textAlign="center">
-              <Box
-                sx={{
-                  width: 52,
-                  height: 36,
-                  borderRadius: 2,
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  display: "grid",
-                  placeItems: "center",
-                  fontWeight: 800,
-                }}
-              >
-                SU
-              </Box>
-              <Typography variant="h5">Yeni Hesap Oluştur</Typography>
+            <Box sx={{ display: { xs: "block", md: "none" }, mb: 0.5 }}>
+              <BrandMark size={30} />
+            </Box>
+
+            <Stack spacing={0.75}>
+              <Typography variant="h4" sx={{ fontSize: "1.85rem" }}>
+                Yeni Hesap Oluştur
+              </Typography>
               <Typography variant="body2" color="text.secondary">
-                Tüm başvuruların yalnızca sana özel saklanır.
+                Tüm başvuruların yalnızca sana özel ve güvenli saklanır.
               </Typography>
             </Stack>
 
@@ -125,6 +125,7 @@ export function RegisterPage() {
                   label="Ad Soyad (Opsiyonel)"
                   name="fullName"
                   autoComplete="name"
+                  placeholder="Adın ve soyadın"
                   fullWidth
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -135,6 +136,7 @@ export function RegisterPage() {
                   type="email"
                   name="email"
                   autoComplete="email"
+                  placeholder="ornek@universite.edu.tr"
                   required
                   fullWidth
                   value={email}
@@ -143,7 +145,7 @@ export function RegisterPage() {
                 />
                 <TextField
                   label="Şifre"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   autoComplete="new-password"
                   helperText="En az 8 karakter"
@@ -152,10 +154,29 @@ export function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={submitting}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={showPassword ? "Parolayı gizle" : "Parolayı göster"}
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          edge="end"
+                          size="small"
+                          tabIndex={-1}
+                        >
+                          {showPassword ? (
+                            <VisibilityOffOutlinedIcon fontSize="small" />
+                          ) : (
+                            <VisibilityOutlinedIcon fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
                 />
                 <TextField
                   label="Şifre Tekrar"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   name="passwordConfirm"
                   autoComplete="new-password"
                   required
@@ -170,6 +191,7 @@ export function RegisterPage() {
                   size="large"
                   fullWidth
                   disabled={submitting}
+                  sx={{ py: 1.25, mt: 0.5 }}
                   startIcon={
                     submitting ? (
                       <CircularProgress size={18} color="inherit" />
@@ -190,8 +212,8 @@ export function RegisterPage() {
               </Link>
             </Typography>
           </Stack>
-        </Paper>
-      </Container>
+        </Box>
+      </Box>
     </Box>
   );
 }

@@ -1,20 +1,24 @@
-import { useState, type FormEvent } from "react";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import {
   Alert,
   Box,
   Button,
   CircularProgress,
-  Container,
   Divider,
+  IconButton,
+  InputAdornment,
   Link,
-  Paper,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import { useState, type FormEvent } from "react";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { AuthShowcasePanel } from "../components/auth/AuthShowcasePanel";
+import { BrandMark } from "../components/BrandMark";
 import { resolveRedirectTarget } from "../utils/redirect";
 
 export function LoginPage() {
@@ -24,6 +28,7 @@ export function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -59,40 +64,35 @@ export function LoginPage() {
     <Box
       sx={{
         minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        py: 6,
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: "1.05fr 1fr" },
+        bgcolor: "background.default",
       }}
     >
-      <Container maxWidth="xs">
-        <Paper
-          elevation={0}
-          sx={{
-            p: 4,
-            borderRadius: 3,
-            border: "1px solid",
-            borderColor: "divider",
-          }}
-        >
+      <AuthShowcasePanel />
+
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          px: { xs: 3, sm: 6 },
+          py: 6,
+        }}
+      >
+        <Box sx={{ width: "100%", maxWidth: 400 }}>
           <Stack spacing={3}>
-            <Stack spacing={1} alignItems="center" textAlign="center">
-              <Box
-                sx={{
-                  width: 52,
-                  height: 36,
-                  borderRadius: 2,
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  display: "grid",
-                  placeItems: "center",
-                  fontWeight: 800,
-                }}
-              >
-                SU
-              </Box>
-              <Typography variant="h5">StageUp&apos;a Giriş Yap</Typography>
+            <Box sx={{ display: { xs: "block", md: "none" }, mb: 0.5 }}>
+              <BrandMark size={30} />
+            </Box>
+
+            <Stack spacing={0.75}>
+              <Typography variant="h4" sx={{ fontSize: "1.85rem" }}>
+                StageUp&apos;a Giriş Yap
+              </Typography>
               <Typography variant="body2" color="text.secondary">
-                Staj ve iş başvurularını tek panodan takip et.
+                Devam etmek için e-posta adresin ve şifrenle oturum aç.
               </Typography>
             </Stack>
 
@@ -109,6 +109,7 @@ export function LoginPage() {
                   type="email"
                   name="email"
                   autoComplete="email"
+                  placeholder="ornek@universite.edu.tr"
                   required
                   fullWidth
                   value={email}
@@ -117,7 +118,7 @@ export function LoginPage() {
                 />
                 <TextField
                   label="Şifre"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   autoComplete="current-password"
                   required
@@ -125,6 +126,25 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={submitting}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={showPassword ? "Parolayı gizle" : "Parolayı göster"}
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          edge="end"
+                          size="small"
+                          tabIndex={-1}
+                        >
+                          {showPassword ? (
+                            <VisibilityOffOutlinedIcon fontSize="small" />
+                          ) : (
+                            <VisibilityOutlinedIcon fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
                 />
                 <Button
                   type="submit"
@@ -132,6 +152,7 @@ export function LoginPage() {
                   size="large"
                   fullWidth
                   disabled={submitting}
+                  sx={{ py: 1.25, mt: 0.5 }}
                   startIcon={
                     submitting ? (
                       <CircularProgress size={18} color="inherit" />
@@ -152,8 +173,8 @@ export function LoginPage() {
               </Link>
             </Typography>
           </Stack>
-        </Paper>
-      </Container>
+        </Box>
+      </Box>
     </Box>
   );
 }
