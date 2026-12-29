@@ -17,12 +17,31 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api/client";
 import { createSkill, deleteSkill, fetchSkills } from "../../api/skills";
+import { MONO_FONT_FAMILY } from "../../theme/theme";
 import type { Skill, SkillLevel } from "../../types/api";
 
-const LEVEL_LABELS: Record<SkillLevel, string> = {
-  beginner: "Başlangıç",
-  intermediate: "Orta",
-  advanced: "İleri",
+const LEVEL_META: Record<
+  SkillLevel,
+  { label: string; bg: string; fg: string; border: string }
+> = {
+  beginner: {
+    label: "Başlangıç",
+    bg: "#F8FAFC",
+    fg: "#475569",
+    border: "#E2E8F0",
+  },
+  intermediate: {
+    label: "Orta",
+    bg: "#F0FDFA",
+    fg: "#0F766E",
+    border: "#99F6E4",
+  },
+  advanced: {
+    label: "İleri",
+    bg: "#ECFDF5",
+    fg: "#065F46",
+    border: "#A7F3D0",
+  },
 };
 
 export function SkillsPanel() {
@@ -109,16 +128,36 @@ export function SkillsPanel() {
         borderRadius: 3,
         border: "1px solid",
         borderColor: "divider",
+        bgcolor: "#FFFFFF",
       }}
     >
-      <Stack spacing={2}>
-        <Box>
-          <Typography variant="h6">Yetenek Profilim</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Uyum yüzdesi bu listedeki yeteneklerle uygulama içinde hesaplanır;
-            profiliniz LLM sağlayıcısına gönderilmez.
-          </Typography>
-        </Box>
+      <Stack spacing={2.25}>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="flex-start"
+          spacing={1}
+        >
+          <Box>
+            <Typography variant="h6">Yetenek Profilim</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+              Uyum yüzdesi bu liste ile uygulama içinde hesaplanır; profilin
+              dışarıya gönderilmez.
+            </Typography>
+          </Box>
+          {!loading && skills.length > 0 && (
+            <Chip
+              label={`${skills.length}`}
+              size="small"
+              sx={{
+                fontFamily: MONO_FONT_FAMILY,
+                bgcolor: "#F3F2EC",
+                color: "text.primary",
+                height: 22,
+              }}
+            />
+          )}
+        </Stack>
 
         {error && (
           <Alert severity="error" role="alert" onClose={() => setError(null)}>
@@ -129,7 +168,7 @@ export function SkillsPanel() {
         <Box component="form" onSubmit={handleAdd} noValidate>
           <Stack
             direction={{ xs: "column", sm: "row" }}
-            spacing={1.5}
+            spacing={1.25}
             alignItems={{ xs: "stretch", sm: "flex-start" }}
           >
             <TextField
@@ -168,7 +207,7 @@ export function SkillsPanel() {
                 )
               }
               disabled={submitting}
-              sx={{ whiteSpace: "nowrap", height: 40 }}
+              sx={{ whiteSpace: "nowrap", height: 40, px: 2 }}
             >
               Ekle
             </Button>
@@ -180,25 +219,42 @@ export function SkillsPanel() {
             <CircularProgress size={22} aria-label="Yetenekler yükleniyor" />
           </Box>
         ) : skills.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            Henüz yetenek eklemediniz. Uyum skoru hesaplamak için en az bir
-            yetenek ekleyin.
-          </Typography>
+          <Box
+            sx={{
+              p: 2,
+              borderRadius: 2,
+              bgcolor: "#FAF9F6",
+              border: "1px dashed #D6D3C9",
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              Henüz yetenek eklemedin. Doğru uyum skoru için bildiğin araç ve
+              dilleri yukarıdan ekle.
+            </Typography>
+          </Box>
         ) : (
           <Stack direction="row" flexWrap="wrap" gap={1}>
             {skills.map((skill) => {
-              const label = skill.level
-                ? `${skill.name} · ${LEVEL_LABELS[skill.level]}`
-                : skill.name;
+              const meta = skill.level ? LEVEL_META[skill.level] : null;
+              const label = meta ? `${skill.name} · ${meta.label}` : skill.name;
               return (
                 <Chip
                   key={skill.id}
                   label={label}
-                  variant="outlined"
-                  color="primary"
                   disabled={deletingId === skill.id}
                   onDelete={() => void handleDelete(skill.id)}
-                  sx={{ fontWeight: 600 }}
+                  sx={{
+                    fontWeight: 600,
+                    bgcolor: meta?.bg ?? "#F3F2EC",
+                    color: meta?.fg ?? "#11181C",
+                    border: "1px solid",
+                    borderColor: meta?.border ?? "#E6E4DD",
+                    "& .MuiChip-deleteIcon": {
+                      color: meta?.fg ?? "#5B6470",
+                      opacity: 0.6,
+                      "&:hover": { opacity: 1 },
+                    },
+                  }}
                 />
               );
             })}
