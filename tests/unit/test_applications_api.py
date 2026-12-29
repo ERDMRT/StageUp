@@ -101,7 +101,7 @@ def test_gecersiz_id_422_doner(client: TestClient, ali: dict[str, str], applicat
 def test_olusturma_201_ve_basvuruyu_doner(client: TestClient, ali: dict[str, str]) -> None:
     created = create(client, ali)
 
-    assert set(created) == {*BODY, "id", "status", "created_at", "updated_at"}
+    assert set(created) == {*BODY, "id", "status", "interview_at", "created_at", "updated_at"}
     assert {key: created[key] for key in BODY} == BODY
     assert created["status"] == "applied"
 

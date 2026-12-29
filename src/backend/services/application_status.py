@@ -10,6 +10,9 @@ ALLOWED_TRANSITIONS: dict[ApplicationStatus, tuple[ApplicationStatus, ...]] = {
     ApplicationStatus.REJECTED: (),
 }
 
+# Sonuçlanmamış durumlar: buradan hâlâ başka bir duruma geçilebilir.
+OPEN_STATUSES = tuple(status for status, targets in ALLOWED_TRANSITIONS.items() if targets)
+
 STATUS_LABELS = {
     ApplicationStatus.APPLIED: "Başvuruldu",
     ApplicationStatus.INTERVIEW: "Mülakat",
