@@ -59,6 +59,12 @@ Bir öğrenci olarak, ilanla uyum yüzdemi ve eksik yeteneklerimi görmek istiyo
 - Zorunlu yetenekler, tercih edilenlerden daha ağırlıklıdır.
 - Eşleşen ve eksik yetenekler ayrı listelenir.
 
+### H9 — İlan arama
+*MVP'den sonra eklendi.*
+Bir öğrenci olarak, uygulamadan çıkmadan ilan aramak ve başvurduğum ilanı tek tıkla panoya eklemek istiyorum; böylece bilgileri elle yazmak zorunda kalmam.
+- İlanlar Jooble'ın resmî API'sinden gelir, ilan siteleri kazınmaz.
+- İlan araması kapalıysa uygulamanın geri kalanı çalışmaya devam eder.
+
 ## MVP Kapsamı
 
 | Özellik | İçerik | Hikaye |
@@ -71,6 +77,7 @@ Bir öğrenci olarak, ilanla uyum yüzdemi ve eksik yeteneklerimi görmek istiyo
 | Yetenek profili | Yetenek ekleme, listeleme, silme; opsiyonel seviye | H6 |
 | YZ ile ilan analizi | Metinden pozisyon, deneyim ve yeteneklerin çıkarılması | H7 |
 | Uyum yüzdesi | 0–100 arası skor, eşleşen ve eksik yetenekler | H8 |
+| İlan arama (sonradan eklendi) | Jooble üzerinden arama, ilanı panoya ekleme | H9 |
 
 MVP, bir kullanıcı canlı adreste şu akışı baştan sona tamamlayabildiğinde hazırdır: giriş yapar, başvuru ekler, başvuruyu "Mülakat"a taşır, kural dışı bir geçişte açıklayıcı hata görür, bir ilan metni yapıştırıp uyum yüzdesini ve eksik yeteneklerini görür.
 
