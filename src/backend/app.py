@@ -26,6 +26,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         app.state.llm_http_client.close()
+        app.state.job_search_http_client.close()
         engine.dispose()
 
     app = FastAPI(title="StageUp API", version="0.1.0", lifespan=lifespan)
@@ -36,6 +37,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.llm_http_client = httpx.Client()  # bağlantılar istekler arasında yeniden kullanılır
     app.state.analysis_rate_limiter = RateLimiter(
         limit=settings.analysis_rate_limit, window_seconds=settings.analysis_rate_window_seconds
+    )
+
+    app.state.job_search_http_client = httpx.Client()
+    app.state.job_search_rate_limiter = RateLimiter(
+        limit=settings.job_search_rate_limit, window_seconds=settings.job_search_rate_window_seconds
     )
 
     app.state.login_rate_limiter = RateLimiter(

@@ -23,12 +23,17 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = Field(default=60 * 24, gt=0)
     gemini_api_key: SecretStr | None = None
     llm_model: str | None = None
+    # İlan araması için; tanımlı değilse özellik kapalı kalır.
+    jooble_api_key: SecretStr | None = None
     log_level: LogLevel = "INFO"
     # Virgülle ayrılmış adresler. Canlıda arayüz ve API aynı adresten sunulduğu için boş kalabilir.
     cors_origins: Annotated[list[str], NoDecode] = []
     # Kullanıcı başına ilan analizi sınırı; LLM'in ücretsiz kotasını tek kullanıcı tüketemesin.
     analysis_rate_limit: int = Field(default=20, gt=0)
     analysis_rate_window_seconds: int = Field(default=60 * 60, gt=0)
+    # Kullanıcı başına ilan arama sınırı; Jooble'ın günlük 100 isteklik ücretsiz kotası ortak kullanılır.
+    job_search_rate_limit: int = Field(default=10, gt=0)
+    job_search_rate_window_seconds: int = Field(default=60 * 60, gt=0)
     # E-posta başına art arda hatalı giriş sınırı; şifre deneme yanılmayla bulunamasın.
     login_rate_limit: int = Field(default=10, gt=0)
     login_rate_window_seconds: int = Field(default=15 * 60, gt=0)

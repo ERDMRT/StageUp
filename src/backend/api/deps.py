@@ -6,6 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from src.backend.core.config import Settings
+from src.backend.core.rate_limit import RateLimiter
 from src.backend.core.security import InvalidTokenError
 from src.backend.models import User
 from src.backend.services import auth as auth_service
@@ -15,6 +16,7 @@ _bearer = HTTPBearer(auto_error=False, description="POST /api/auth/login yanıt�
 
 UNAUTHENTICATED_MESSAGE = "Oturum geçersiz ya da süresi dolmuş. Lütfen tekrar giriş yapın."
 RATE_LIMITED_MESSAGE = "Çok fazla ilan analizi istediniz. Lütfen bir süre sonra tekrar deneyin."
+JOB_SEARCH_RATE_LIMITED_MESSAGE = "Çok fazla ilan araması yaptınız. Lütfen bir süre sonra tekrar deneyin."
 
 
 def get_session(request: Request) -> Iterator[Session]:
@@ -61,10 +63,19 @@ def limit_analysis_requests(request: Request, current_user: CurrentUser) -> None
 
     Kullanımı: `@router.post("", dependencies=[Depends(limit_analysis_requests)])`
     """
-    retry_after = request.app.state.analysis_rate_limiter.hit(current_user.id)
+    _hit_or_429(request.app.state.analysis_rate_limiter, current_user.id, RATE_LIMITED_MESSAGE)
+
+
+def limit_job_search_requests(request: Request, current_user: CurrentUser) -> None:
+    """`GET /api/jobs` için kullanıcı başına istek sınırı; aşılınca 429 ve `Retry-After` döner."""
+    _hit_or_429(request.app.state.job_search_rate_limiter, current_user.id, JOB_SEARCH_RATE_LIMITED_MESSAGE)
+
+
+def _hit_or_429(limiter: RateLimiter, user_id: int, message: str) -> None:
+    retry_after = limiter.hit(user_id)
     if retry_after is not None:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=RATE_LIMITED_MESSAGE,
+            detail=message,
             headers={"Retry-After": str(retry_after)},
         )

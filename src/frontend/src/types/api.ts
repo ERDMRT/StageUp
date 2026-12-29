@@ -85,3 +85,20 @@ export interface AnalysisResponse {
   missing_skills: string[];
   created_at: string;
 }
+
+export interface JobListing {
+  id: string;
+  title: string;
+  company: string | null;
+  location: string | null;
+  snippet: string;
+  source: string | null;
+  employment_type: string | null;
+  link: string;
+  updated_at: string | null;
+}
+
+export interface JobSearchResult {
+  total: number;
+  jobs: JobListing[];
+}

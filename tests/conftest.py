@@ -34,6 +34,7 @@ def block_real_llm(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("JOOBLE_API_KEY", raising=False)
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse)
 
 

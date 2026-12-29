@@ -4,6 +4,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PublicOnlyRoute } from "./components/PublicOnlyRoute";
 import { ApplicationDetailPlaceholderPage } from "./pages/ApplicationDetailPlaceholderPage";
 import { JobAnalysisPage } from "./pages/JobAnalysisPage";
+import { JobSearchPage } from "./pages/JobSearchPage";
 import { KanbanPage } from "./pages/KanbanPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -24,6 +25,7 @@ export function App() {
             element={<ApplicationDetailPlaceholderPage />}
           />
           <Route path="/analyses" element={<JobAnalysisPage />} />
+          <Route path="/jobs" element={<JobSearchPage />} />
         </Route>
       </Route>
 
