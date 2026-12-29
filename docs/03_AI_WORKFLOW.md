@@ -1,9 +1,8 @@
 # Yapay Zeka Kullanım ve Hata Günlüğü — StageUp
 
-> Sorumlu: Hasan (her ekip üyesi kendi vakasını ekler)
+> Sorumlu: Hasan. Her kayıt, adı yazan ekip üyesine aittir.
 
 ## Kullanılan YZ Araçları
-Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçları.
 
 - **Hasan — Codex.** Proje yol haritası ile GitHub issue’larını incelemek, LLM sağlayıcılarının resmî belgelerini karşılaştırmak ve ADR-02’yi hazırlamak için kullandım.
 - **Hasan — Gemini 3.5 Flash-Lite.** İlan metninden pozisyon, deneyim ve yetenek gereksinimlerini yapılandırılmış JSON olarak çıkarmayı denedim.
@@ -13,7 +12,6 @@ Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçla
 - **Mücahit — Antigravity.** K5 kartlarının (arayüz taslakları, React + TypeScript + MUI kurulumu, sürükle-bırak Kanban panosu, ilan analizi ekranı ve Playwright uçtan uca testleri) tasarımını, kodunu, testlerini ve PR akışını yürütmek için kullandım.
 
 ## Başarılı Prompt Örnekleri
-YZ'den en yüksek verimi aldığınız 2–3 örnek prompt ve elde ettiğiniz sonuç.
 
 ### Hasan — Kişi 2 iş sırasını çıkarma
 
@@ -46,7 +44,6 @@ Claude Code verilen iki PR’ı açtı, sonra durup sıradaki kart için özet v
 Asistan önce repo kurallarını, `AGENTS.md` ve `ci.yml` dosyasını okuyup K5-01'den K5-05'e kadar olan bağımlılık zincirini çıkardı. Demo videosu kartının (`#33`) henüz tamamlanmamış `#29` (canlıda son kontrol) kartına bağlı olduğunu ayırt edip erken PR açmadı. Her kart için kendi dalında ayrı PR açtı ve yığılı (stacked) PR'larda birleştirme sırasını açıkça belirtti.
 
 ## YZ Hataları ve İnsan Müdahalesi
-YZ'nin halüsinasyon gördüğü veya hatalı kod/mimari ürettiği en az 1 somut vaka, bunu nasıl tespit ettiğiniz ve nasıl düzelttiğiniz.
 
 ### Hasan — Sağlayıcı araştırmasında ücretsiz API koşulu
 
