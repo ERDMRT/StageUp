@@ -19,13 +19,9 @@ import { createApplication } from "../api/applications";
 import { ApiError } from "../api/client";
 import { searchJobs } from "../api/jobs";
 import type { JobListing, JobSearchResult } from "../types/api";
+import { formatLocalIsoDate } from "../utils/date";
 
 const UNKNOWN_COMPANY = "Şirket belirtilmemiş";
-
-/** Yerel saat dilimine göre YYYY-MM-DD (`toISOString()` gece yarısından sonra önceki günü verebilir). */
-function todayIso(): string {
-  return new Date().toLocaleDateString("sv-SE");
-}
 
 function formatDate(iso: string): string {
   return iso.split("-").reverse().join(".");
@@ -70,7 +66,7 @@ export function JobSearchPage() {
         company: job.company ?? UNKNOWN_COMPANY,
         position: job.title,
         job_url: job.link,
-        applied_at: todayIso(),
+        applied_at: formatLocalIsoDate(),
       });
       setAddedIds((current) => new Set(current).add(job.id));
     } catch (err) {
