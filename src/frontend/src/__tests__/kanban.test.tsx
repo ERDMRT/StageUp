@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { KanbanPage } from "../pages/KanbanPage";
 import { theme } from "../theme/theme";
 import type { Application } from "../types/api";
+import { formatLocalIsoDate } from "../utils/date";
 
 const SAMPLE_APPS: Application[] = [
   {
@@ -190,5 +191,153 @@ describe("KanbanPage", () => {
       "/api/applications",
       expect.objectContaining({ method: "POST" }),
     );
+  });
+
+  it("eşzamanlı taşımada bir kart 422 alırsa yalnızca o kart geri alınır", async () => {
+    let rejectCard2!: (response: Response) => void;
+    const card2Promise = new Promise<Response>((resolve) => {
+      rejectCard2 = resolve;
+    });
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/api/applications/2/status") && init?.method === "PATCH") {
+        return card2Promise;
+      }
+      if (url.endsWith("/api/applications/1/status") && init?.method === "PATCH") {
+        return new Response(
+          JSON.stringify({ ...SAMPLE_APPS[0], status: "interview" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify(SAMPLE_APPS), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    const user = userEvent.setup();
+    renderKanban();
+
+    await screen.findByText("Ornek Tech");
+    // 1. Önce Kart 2 (rejected -> interview) isteğini başlat; yanıt beklesin.
+    await user.click(
+      screen.getByRole("button", { name: "Ornek Tech durumunu değiştir" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Mülakat sütununa taşı" }),
+    );
+
+    // 2. Kart 2 hâlâ uçuşta iken Kart 1'i (applied -> interview) başarıyla taşı.
+    await user.click(
+      screen.getByRole("button", { name: "Trendyol durumunu değiştir" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Mülakat sütununa taşı" }),
+    );
+
+    const interviewCol = screen.getByTestId("kanban-column-interview");
+    const rejectedCol = screen.getByTestId("kanban-column-rejected");
+    expect(await within(interviewCol).findByText("Trendyol")).toBeInTheDocument();
+
+    // 3. Şimdi Kart 2 için 422 yanıtı gelsin: yalnızca Kart 2 geri dönmeli, Kart 1 Mülakat'ta kalmalı!
+    rejectCard2(
+      new Response(
+        JSON.stringify({
+          detail: "Ret → Mülakat geçişi yapılamaz. Ret son durumdur, değiştirilemez.",
+        }),
+        { status: 422, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ret → Mülakat geçişi yapılamaz. Ret son durumdur, değiştirilemez.",
+    );
+    await waitFor(() => {
+      expect(within(rejectedCol).getByText("Ornek Tech")).toBeInTheDocument();
+      expect(within(interviewCol).getByText("Trendyol")).toBeInTheDocument();
+    });
+  });
+
+  it("formatLocalIsoDate gece yarısı sonrasında yerel tarihi döndürür", () => {
+    const afterMidnight = new Date(2026, 11, 29, 0, 30, 0);
+    expect(formatLocalIsoDate(afterMidnight)).toBe("2026-12-29");
+  });
+
+  it("klavye sensörü ile sürükle-bırak yaparak PATCH /status çağırır", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.endsWith("/api/applications/1/status") && init?.method === "PATCH") {
+          return new Response(
+            JSON.stringify({ ...SAMPLE_APPS[0], status: "interview" }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(JSON.stringify(SAMPLE_APPS), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      });
+
+    const originalRect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      const testId = this.getAttribute?.("data-testid");
+      const makeRect = (left: number, top: number, width: number, height: number): DOMRect =>
+        ({
+          left,
+          top,
+          right: left + width,
+          bottom: top + height,
+          width,
+          height,
+          x: left,
+          y: top,
+          toJSON: () => ({}),
+        }) as DOMRect;
+      const rect = (() => {
+        if (testId === "kanban-column-applied") return makeRect(0, 0, 100, 300);
+        if (testId === "kanban-column-interview") return makeRect(100, 0, 100, 300);
+        if (testId === "kanban-column-offer") return makeRect(200, 0, 100, 300);
+        if (testId === "kanban-column-rejected") return makeRect(300, 0, 100, 300);
+        if (testId === "application-card-1") return makeRect(10, 40, 80, 80);
+        if (this.getAttribute?.("aria-label") === "Trendyol kartını sürükle") {
+          return makeRect(80, 50, 16, 16);
+        }
+        return makeRect(10, 40, 80, 80);
+      })();
+      const transform = (this as HTMLElement).style?.transform || "";
+      const match = transform.match(/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/);
+      if (match) {
+        const dx = Number(match[1]);
+        const dy = Number(match[2]);
+        return makeRect(rect.left + dx, rect.top + dy, rect.width, rect.height);
+      }
+      return rect;
+    };
+
+    try {
+      const user = userEvent.setup();
+      renderKanban();
+      await screen.findByText("Trendyol");
+      const handle = screen.getByRole("button", { name: "Trendyol kartını sürükle" });
+      handle.focus();
+      await user.keyboard(" ");
+      await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+      await user.keyboard(" ");
+
+      await waitFor(() => {
+        expect(fetchSpy).toHaveBeenCalledWith(
+          "/api/applications/1/status",
+          expect.objectContaining({
+            method: "PATCH",
+            body: JSON.stringify({ status: "interview" }),
+          }),
+        );
+      });
+    } finally {
+      Element.prototype.getBoundingClientRect = originalRect;
+    }
   });
 });
