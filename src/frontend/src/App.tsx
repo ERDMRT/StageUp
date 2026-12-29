@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PublicOnlyRoute } from "./components/PublicOnlyRoute";
-import { ApplicationDetailPlaceholderPage } from "./pages/ApplicationDetailPlaceholderPage";
+import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { JobAnalysisPage } from "./pages/JobAnalysisPage";
 import { JobSearchPage } from "./pages/JobSearchPage";
 import { KanbanPage } from "./pages/KanbanPage";
@@ -22,7 +22,7 @@ export function App() {
           <Route path="/" element={<KanbanPage />} />
           <Route
             path="/applications/:id"
-            element={<ApplicationDetailPlaceholderPage />}
+            element={<ApplicationDetailPage />}
           />
           <Route path="/analyses" element={<JobAnalysisPage />} />
           <Route path="/jobs" element={<JobSearchPage />} />

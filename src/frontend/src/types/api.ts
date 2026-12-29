@@ -39,6 +39,14 @@ export interface Application {
   updated_at: string;
 }
 
+export interface StatusHistoryEntry {
+  id: number;
+  /** Başvuru oluşturulurken yazılan ilk kayıtta boştur. */
+  from_status: ApplicationStatus | null;
+  to_status: ApplicationStatus;
+  changed_at: string;
+}
+
 export interface ApplicationCreateInput {
   company: string;
   position: string;

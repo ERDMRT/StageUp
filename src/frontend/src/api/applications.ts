@@ -4,6 +4,7 @@ import type {
   ApplicationCreateInput,
   ApplicationStatus,
   ApplicationUpdateInput,
+  StatusHistoryEntry,
 } from "../types/api";
 
 export function fetchApplications(): Promise<Application[]> {
@@ -12,6 +13,15 @@ export function fetchApplications(): Promise<Application[]> {
 
 export function fetchApplication(id: number): Promise<Application> {
   return apiRequest<Application>(`/api/applications/${id}`, { method: "GET" });
+}
+
+/** Sonuçlanmamış başvuruların ileri tarihli mülakatları; en yakın önce. */
+export function fetchUpcomingInterviews(): Promise<Application[]> {
+  return apiRequest<Application[]>("/api/applications/upcoming", { method: "GET" });
+}
+
+export function fetchApplicationHistory(id: number): Promise<StatusHistoryEntry[]> {
+  return apiRequest<StatusHistoryEntry[]>(`/api/applications/${id}/history`, { method: "GET" });
 }
 
 export function createApplication(input: ApplicationCreateInput): Promise<Application> {
