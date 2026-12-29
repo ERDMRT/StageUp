@@ -13,15 +13,12 @@ import {
 import { createApplication } from "../../api/applications";
 import { ApiError } from "../../api/client";
 import type { Application } from "../../types/api";
+import { formatLocalIsoDate } from "../../utils/date";
 
 interface QuickAddApplicationDialogProps {
   open: boolean;
   onClose: () => void;
   onCreated: (application: Application) => void;
-}
-
-function getTodayIso(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 export function QuickAddApplicationDialog({
@@ -31,7 +28,7 @@ export function QuickAddApplicationDialog({
 }: QuickAddApplicationDialogProps) {
   const [company, setCompany] = useState("");
   const [position, setPosition] = useState("");
-  const [appliedAt, setAppliedAt] = useState(getTodayIso);
+  const [appliedAt, setAppliedAt] = useState(() => formatLocalIsoDate());
   const [jobUrl, setJobUrl] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +37,7 @@ export function QuickAddApplicationDialog({
   function resetForm() {
     setCompany("");
     setPosition("");
-    setAppliedAt(getTodayIso());
+    setAppliedAt(formatLocalIsoDate());
     setJobUrl("");
     setNotes("");
     setError(null);

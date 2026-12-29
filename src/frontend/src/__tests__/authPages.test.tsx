@@ -4,6 +4,7 @@ import { ThemeProvider } from "@mui/material";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { TOKEN_STORAGE_KEY, setStoredToken } from "../api/client";
 import { AuthProvider } from "../auth/AuthContext";
 import { theme } from "../theme/theme";
 
@@ -116,6 +117,113 @@ describe("Kimlik doğrulama sayfaları ve korumalı rotalar", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Bu e-posta adresiyle kayıtlı bir hesap var.",
+    );
+  });
+
+  it("geçici 500 hatasında /api/auth/me token'ı silmez ve tekrar deneme sunar", async () => {
+    setStoredToken("ornek-oturum-belirteci");
+    let meCalls = 0;
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/auth/me")) {
+        meCalls += 1;
+        if (meCalls === 1) {
+          return new Response(
+            JSON.stringify({ detail: "Beklenmeyen bir hata oluştu." }),
+            { status: 500, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            id: 1,
+            email: "mucahit@ornek.com",
+            full_name: "Mücahit Aydın",
+            created_at: "2026-12-28T10:00:00Z",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    const user = userEvent.setup();
+    renderApp("/");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Beklenmeyen bir hata oluştu.",
+    );
+    expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBe(
+      "ornek-oturum-belirteci",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Tekrar Dene" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Kanban Panosu" }),
+    ).toBeInTheDocument();
+  });
+
+  it("girişte /api/auth/me yalnızca bir kez çağrılır ve kalınan sayfaya döner", async () => {
+    let meCalls = 0;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/auth/login")) {
+        return new Response(
+          JSON.stringify({
+            access_token: "ornek-oturum-belirteci",
+            token_type: "bearer",
+            expires_in: 3600,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.endsWith("/api/auth/me")) {
+        meCalls += 1;
+        return new Response(
+          JSON.stringify({
+            id: 1,
+            email: "mucahit@ornek.com",
+            full_name: "Mücahit Aydın",
+            created_at: "2026-12-28T10:00:00Z",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    const user = userEvent.setup();
+    renderApp("/applications/5");
+
+    expect(await screen.findByText("StageUp'a Giriş Yap")).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/E-posta Adresi/i), "mucahit@ornek.com");
+    await user.type(screen.getByLabelText(/Şifre/i), "guclu-sifre-123");
+    await user.click(screen.getByRole("button", { name: "Giriş Yap" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Başvuru Detayı #5" }),
+    ).toBeInTheDocument();
+    expect(meCalls).toBe(1);
+  });
+
+  it("kayıt formunda geçersiz e-posta için Türkçe doğrulama mesajı gösterir", async () => {
+    const user = userEvent.setup();
+    renderApp("/register");
+
+    await user.type(screen.getByLabelText(/E-posta Adresi/i), "gecersiz-eposta");
+    await user.type(screen.getByLabelText(/^Şifre \*/i), "guclu-sifre-123");
+    await user.type(screen.getByLabelText(/Şifre Tekrar/i), "guclu-sifre-123");
+    await user.click(screen.getByRole("button", { name: "Kayıt Ol" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Lütfen geçerli bir e-posta adresi girin.",
     );
   });
 });

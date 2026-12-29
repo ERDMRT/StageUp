@@ -48,6 +48,28 @@ interface ValidationDetailItem {
   msg?: string;
 }
 
+function translateValidationMessage(rawMessage: string): string {
+  const cleaned = rawMessage.replace(/^Value error,\s*/i, "").trim();
+  if (/special-use or reserved name/i.test(cleaned)) {
+    return "Ayrılmış veya geçersiz bir e-posta alan adı kullandınız.";
+  }
+  if (/not a valid email address/i.test(cleaned)) {
+    return "Geçerli bir e-posta adresi girin.";
+  }
+  if (/^Field required$/i.test(cleaned)) {
+    return "Bu alan zorunludur.";
+  }
+  const minMatch = cleaned.match(/String should have at least (\d+) characters?/i);
+  if (minMatch) {
+    return `En az ${minMatch[1]} karakter olmalıdır.`;
+  }
+  const maxMatch = cleaned.match(/String should have at most (\d+) characters?/i);
+  if (maxMatch) {
+    return `En fazla ${maxMatch[1]} karakter olabilir.`;
+  }
+  return cleaned || "Geçersiz değer";
+}
+
 function parseErrorMessage(body: unknown, status: number): string {
   if (body && typeof body === "object" && "detail" in body) {
     const detail = (body as { detail: unknown }).detail;
@@ -58,7 +80,7 @@ function parseErrorMessage(body: unknown, status: number): string {
       const messages = (detail as ValidationDetailItem[])
         .map((item) => {
           const field = item.loc?.filter((part) => part !== "body").join(".");
-          const msg = item.msg?.replace(/^Value error,\s*/i, "") ?? "Geçersiz değer";
+          const msg = translateValidationMessage(item.msg ?? "");
           return field ? `${field}: ${msg}` : msg;
         })
         .filter(Boolean);
