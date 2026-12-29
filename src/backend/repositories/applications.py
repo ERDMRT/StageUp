@@ -1,9 +1,12 @@
 """Başvuru sorguları; hepsi `user_id` ile filtrelenir. `flush` eder, `commit` etmez; işlemi servis bitirir."""
 
+from collections.abc import Collection
+from datetime import datetime
+
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from src.backend.models import Application
+from src.backend.models import Application, ApplicationStatus
 
 
 def list_for_user(session: Session, user_id: int) -> list[Application]:
@@ -16,9 +19,32 @@ def list_for_user(session: Session, user_id: int) -> list[Application]:
     return list(session.scalars(query))
 
 
-def get_for_user(session: Session, *, user_id: int, application_id: int) -> Application | None:
-    """Kayıt yoksa ya da başka bir kullanıcıya aitse `None` döner."""
+def list_upcoming_for_user(
+    session: Session, *, user_id: int, since: datetime, statuses: Collection[ApplicationStatus]
+) -> list[Application]:
+    """Mülakatı `since` anında ya da sonrasında olanlar; en yakın mülakat önce."""
+    query = (
+        select(Application)
+        .where(
+            Application.user_id == user_id,
+            Application.interview_at >= since,
+            Application.status.in_(statuses),
+        )
+        .order_by(Application.interview_at, Application.id)
+    )
+    return list(session.scalars(query))
+
+
+def get_for_user(
+    session: Session, *, user_id: int, application_id: int, for_update: bool = False
+) -> Application | None:
+    """Kayıt yoksa ya da başka bir kullanıcıya aitse `None` döner.
+
+    `for_update` satırı işlem bitene kadar kilitler; aynı kaydı değiştirecek diğer istek bekler.
+    """
     query = select(Application).where(Application.id == application_id, Application.user_id == user_id)
+    if for_update:
+        query = query.with_for_update()
     return session.scalar(query)
 
 

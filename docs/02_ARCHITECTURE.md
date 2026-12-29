@@ -151,7 +151,7 @@ erDiagram
 - **`users`**: `email` benzersizdir; aynı e-posta ile ikinci kayıt `409` döner.
 - **`applications`**: `status` dört değerden birini alır: `applied` (Başvuruldu), `interview` (Mülakat), `offer` (Teklif), `rejected` (Ret). Değer veritabanında `CHECK` kısıtıyla da korunur. Durum, başvuru düzenleme uç noktasıyla değiştirilemez; yalnızca durum makinesinden geçer.
 - **`status_history`**: Her durum değişikliği için bir satır yazılır. Başvuru oluşturulurken `from_status` boş, `to_status` `applied` olan ilk satır eklenir. Başvuru silinince geçmişi de silinir (`ON DELETE CASCADE`).
-- **`job_analyses`**: Analiz önce başvurudan bağımsız oluşur, sonra bir başvuruya bağlanabilir; bu yüzden `application_id` boş olabilir ve sahiplik `user_id` ile tutulur. Bir başvurunun en fazla bir analizi olur. Başvuru silinince analiz silinmez, bağlantısı boşaltılır (`ON DELETE SET NULL`). Yetenek listeleri ve skor, analiz anındaki profilin görüntüsüdür; profil sonradan değişse de eski analiz değişmez. Skor hesaplanana kadar uyum alanları boştur.
+- **`job_analyses`**: Analiz bir başvuruya bağlı ya da başvurudan bağımsız oluşturulabilir; bu yüzden `application_id` boş olabilir ve sahiplik `user_id` ile tutulur. Bir başvurunun en fazla bir analizi olur. Başvuru silinince analiz silinmez, bağlantısı boşaltılır (`ON DELETE SET NULL`). Yetenek listeleri ve skor, analiz anındaki profilin görüntüsüdür; profil sonradan değişse de eski analiz değişmez. İlanda yetenek belirtilmemişse skor boştur.
 - **`user_skills`**: `normalized_name`, adın fazla boşlukları atılmış ve ortak `fold_text` fonksiyonuyla harf farkı giderilmiş halidir (`İletişim` = `iletişim`). `(user_id, normalized_name)` benzersizdir; aynı yetenek ikinci kez eklenince `409` döner.
 
 ### İndeksler
@@ -189,12 +189,12 @@ erDiagram
 |---|---|---|---|---|---|
 | `GET` | `/api/applications` | Kullanıcının tüm başvuruları. | JWT | `200` | `401` |
 | `POST` | `/api/applications` | Başvuru oluşturur; durum `applied` başlar. | JWT | `201` | `401`, `422` |
-| `GET` | `/api/applications/upcoming` | Mülakat tarihi yaklaşan başvurular, tarihe göre sıralı. | JWT | `200` | `401` |
+| `GET` | `/api/applications/upcoming` | Mülakatı henüz gelmemiş ve sonuçlanmamış (Teklif ya da Ret olmayan) başvurular, mülakat tarihine göre sıralı. | JWT | `200` | `401` |
 | `GET` | `/api/applications/{id}` | Tek başvuru. | JWT | `200` | `401`, `404` |
-| `PATCH` | `/api/applications/{id}` | Şirket, pozisyon, link, tarih, not ve mülakat tarihini günceller. Durumu değiştirmez. | JWT | `200` | `401`, `404`, `422` |
+| `PATCH` | `/api/applications/{id}` | Şirket, pozisyon, link, tarih, not ve mülakat tarihini günceller. Mülakat tarihi saat dilimiyle gönderilir (ör. `2027-01-15T14:30:00+03:00`). Durumu değiştirmez. | JWT | `200` | `401`, `404`, `422` |
 | `DELETE` | `/api/applications/{id}` | Başvuruyu ve durum geçmişini siler. | JWT | `204` | `401`, `404` |
 | `PATCH` | `/api/applications/{id}/status` | Durumu değiştirir ve geçmişe kayıt ekler. | JWT | `200` | `401`, `404`, `422` geçersiz geçiş (ör. Ret → Mülakat) |
-| `GET` | `/api/applications/{id}/history` | Başvurunun durum geçmişi. | JWT | `200` | `401`, `404` |
+| `GET` | `/api/applications/{id}/history` | Başvurunun durum geçmişi, eskiden yeniye: `from_status`, `to_status`, `changed_at`. | JWT | `200` | `401`, `404` |
 
 ### Yetenek profili
 
@@ -209,10 +209,8 @@ erDiagram
 | Metot | Yol | Açıklama | Kimlik | Başarılı | Hata |
 |---|---|---|---|---|---|
 | `POST` | `/api/analyses` | İlan metnini analiz eder, gereksinimleri ve uyum yüzdesini döner, sonucu kaydeder. Gövdede opsiyonel `application_id` ile bir başvuruya bağlanır. | JWT | `201` | `401`, `404` başvuru bulunamadı, `409` başvurunun zaten bir analizi var, `422`, `429` istek sınırı aşıldı, `502` LLM yanıtı kullanılamadı, `503` LLM'e ulaşılamadı |
-| `GET` | `/api/analyses/{id}` | Kayıtlı analiz. | JWT | `200` | `401`, `404` |
-| `PATCH` | `/api/analyses/{id}` | Var olan analizi bir başvuruya bağlar. | JWT | `200` | `401`, `404`, `409` başvurunun zaten bir analizi var, `422` |
 
-`GET /api/analyses/{id}` ve `PATCH /api/analyses/{id}` görev kartlarında tanımlı değildir; "analizi bir başvuruya bağlama" (K5-04) için önerilmiştir ve K2-02 ile K5-04 sırasında kesinleşecektir.
+Analiz, başvuruya yalnızca oluşturulurken bağlanır. Kayıtlı analizi yeniden getiren ya da sonradan bir başvuruya bağlayan uç MVP'de yoktur.
 
 ## Mimari Kararlar (ADR)
 ### ADR-01: Veritabanı olarak PostgreSQL (SQLite yerine)
