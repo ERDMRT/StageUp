@@ -9,6 +9,8 @@ Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçla
 - **Hasan — Gemini 3.5 Flash-Lite.** İlan metninden pozisyon, deneyim ve yetenek gereksinimlerini yapılandırılmış JSON olarak çıkarmayı denedim.
 - **Hasan — Claude Code.** Uyum skorunu, ilan analizi uç noktasını ve LLM testlerini yazdırmak, Arda’nın PR’larını incelemek ve kodu gerçek Gemini ile PostgreSQL’e karşı denemek için kullandım.
 - **Arda — Claude Code.** K1 kartlarının (mimari doküman, backend iskeleti, veritabanı, kimlik doğrulama, güvenlik, entegrasyon testleri) kodunu, testlerini ve PR açıklamalarını hazırlatmak için kullandım.
+- **Erdem — Claude Code.** CI hattını, Docker kurulumunu, yetenek profili API’sini ve repo ayarlarını hazırlatmak, ekip arkadaşlarımın PR’larını incelemek için kullandım.
+- **Mücahit — Antigravity.** K5 kartlarının (arayüz taslakları, React + TypeScript + MUI kurulumu, sürükle-bırak Kanban panosu, ilan analizi ekranı ve Playwright uçtan uca testleri) tasarımını, kodunu, testlerini ve PR akışını yürütmek için kullandım.
 
 ## Başarılı Prompt Örnekleri
 YZ'den en yüksek verimi aldığınız 2–3 örnek prompt ve elde ettiğiniz sonuç.
@@ -30,6 +32,18 @@ Claude Code, hangi PR’larda onaylayıcı olduğumu issue etiketlerinden çıka
 > Bu repoyu klonla, benim görevlerimi yapmaya başla. Benden onay bekleyen bir şey varsa incele. Issue'lara bakabilirsin görevlerime.
 
 Issue'lar kimseye atanmamıştı; Claude Code görevlerimi `kişi-1-arda` etiketinden ve yol haritasından çıkardı, bağımlılık sırasını kurdu. Onayımı bekleyen üç PR'ı okudu ve #35'te, `Closes` yazamayan ortak kart PR'larının onay kontrolünden geçemeyeceğini buldu. Ardından ilk kart olan mimari dokümanı yazdı.
+
+### Erdem — Sınırları baştan çizilen iş devri
+
+> Yalnızca verilen işi yap. Takılırsan sor. Yeni karta başlamadan önce özet verip onayımı iste.
+
+Claude Code verilen iki PR’ı açtı, sonra durup sıradaki kart için özet verdi ve onayımı bekledi. README’de `main` dalı korumalı yazıyordu, ama GitHub’da koruma olmadığını buldu. Korumayı ben onayladıktan sonra kurdu.
+
+### Mücahit — Issue, bağımlılık ve PR akışını baştan sona yürütme
+
+> Bu projeyi buraya çek, daha sonra README'yi oku ve bana ait olan tüm görevleri yapmaya başla. GitHub issue'larına bak, PR ve branch aç ve insanların onayını bekle.
+
+Asistan önce repo kurallarını, `AGENTS.md` ve `ci.yml` dosyasını okuyup K5-01'den K5-05'e kadar olan bağımlılık zincirini çıkardı. Demo videosu kartının (`#33`) henüz tamamlanmamış `#29` (canlıda son kontrol) kartına bağlı olduğunu ayırt edip erken PR açmadı. Her kart için kendi dalında ayrı PR açtı ve yığılı (stacked) PR'larda birleştirme sırasını açıkça belirtti.
 
 ## YZ Hataları ve İnsan Müdahalesi
 YZ'nin halüsinasyon gördüğü veya hatalı kod/mimari ürettiği en az 1 somut vaka, bunu nasıl tespit ettiğiniz ve nasıl düzelttiğiniz.
@@ -63,3 +77,15 @@ Testi değiştirmek yerine kodu düzelttik: LLM ayarı artık istek doğrulandı
 K1-06'da `/analyses` ucu henüz olmadığı için istek sınırı kriteri açık kalmalıydı. Claude Code, #27'deki kutuları işaretleyen bir betiğe bu satırı atlamasını söyledi, ama Git Bash `/analyses` metnini bir Windows dosya yoluna çevirdi. Atlama çalışmadı ve tamamlanmamış kriter tamamlandı olarak işaretlendi.
 
 Hata, betikten sonra issue'nun son hali yeniden okununca ortaya çıktı. Kutu geri alındı ve eksik kısım PR açıklamasına yazıldı. Ayrıca `/analyses` ucu istek sınırı olmadan eklenirse kırılacak bir test kondu. Çıkardığımız ders: YZ'nin "yaptım" demesi yetmez, değiştirdiği yerin son hali kontrol edilmeli.
+
+### Erdem — Hiç çalışmayan CI dosyası
+
+K4-03’te Claude Code’un yazdığı ilk `ci.yml` geçersizdi. Arayüz klasörü henüz yokken arayüz kontrolünü atlamak istemiş, ama `hashFiles()` fonksiyonunu GitHub’ın izin vermediği bir yerde kullanmıştı. [İlk koşu](https://github.com/ERDMRT/StageUp/actions/runs/49160603449) hiçbir testi başlatmadan kırmızı oldu.
+
+Birkaç dakika sonra kontrol, GitHub’ın izin verdiği yere taşındı. [Sonraki koşuda](https://github.com/ERDMRT/StageUp/actions/runs/49160871349) backend, frontend ve Docker kontrolleri geçti. Çıkardığım ders: YZ’nin yazdığı ayar dosyası, gerçekten çalıştığı görülmeden doğru sayılmamalı.
+
+### Mücahit — Node 26 `localStorage` çakışması ve MUI `<Select>` uyarısı
+
+K5-02'de üretilen ilk Vitest/jsdom test kurulumu, yereldeki Node 26 ortamında `localStorage` değerinin `--localstorage-file` verilmediği için `undefined` olarak gölgelenmesi yüzünden 11 testin tamamında `Cannot read properties of undefined (reading 'clear')` hatasıyla kırıldı. Ayrıca K5-04'te `?applicationId=10` URL parametresiyle açılan ilan analizi ekranında başvurular henüz yüklenmeden MUI `<Select>` bileşeni geçici out-of-range uyarısı üretti.
+
+Her iki durum da yerel test çıktıları satır satır okunarak yakalandı. `src/frontend/src/test/setup.ts` dosyasına yalnızca `window.localStorage` eksik olduğunda devreye giren bellek-içi `Storage` yedeği eklendi (Node 20 CI davranışını etkilemeden), `JobAnalysisPage.tsx` içinde ise `<Select>` değeri yüklü liste üzerinden türetilen `selectValue` ile sınırlandı. Düzeltmelerden sonra `lint`, `test` (20/20) ve `build` sıfır uyarıyla geçti. Çıkardığım ders: YZ'nin ürettiği test ve arayüz kodu yerel konsol uyarıları temizlenene kadar gerçekten çalıştırılarak doğrulanmalı.

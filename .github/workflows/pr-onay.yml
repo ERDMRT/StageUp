@@ -1,0 +1,108 @@
+name: PR onay kontrolü
+
+# PR'ın bağlı olduğu issue'daki onaylayıcıları (onaylayıcı-* etiketleri) PR'a reviewer olarak ekler
+# ve içlerinden en az biri "Approve" verene kadar bu kontrolü kırmızı tutar.
+# "onay-herhangi-biri" etiketli kartlarda PR sahibi dışındaki herhangi bir ekip üyesinin onayı yeterlidir.
+
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, edited, synchronize, reopened, ready_for_review ]
+  pull_request_review:
+    types: [ submitted, dismissed, edited ]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+concurrency:
+  group: pr-onay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  onay:
+    name: PR onay kontrolü
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Onaylayıcıları bul, reviewer olarak ekle ve onayı doğrula
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const map = JSON.parse(fs.readFileSync('.github/reviewers.json', 'utf8'));
+            const pr = context.payload.pull_request;
+            const author = pr.user.login.toLowerCase();
+            const { owner, repo } = context.repo;
+
+            // 1) Bağlı issue: PR açıklamasında "Closes #N" / "Fixes #N" / "Resolves #N"
+            const m = (pr.body || '').match(/(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/i);
+            if (!m) {
+              core.setFailed('PR açıklamasına bağlı issue yazılmamış. Örnek: "Closes #12"');
+              return;
+            }
+            const issueNo = Number(m[1]);
+            const issue = (await github.rest.issues.get({ owner, repo, issue_number: issueNo })).data;
+            const labels = issue.labels.map(l => (typeof l === 'string' ? l : l.name));
+
+            // 2) Onaylayıcılar
+            const anyone = labels.includes('onay-herhangi-biri');
+            const people = labels
+              .filter(l => l.startsWith('onaylayıcı-'))
+              .map(l => l.split('-').pop());                 // onaylayıcı-1-arda -> arda
+            const logins = people.map(p => (map[p] || '').trim()).filter(Boolean);
+            const missing = people.filter(p => !(map[p] || '').trim());
+
+            // 3) Onaylayıcıları PR'a reviewer olarak iste (zaten istenmişse sorun değil)
+            const toRequest = logins.filter(l => l.toLowerCase() !== author);
+            if (toRequest.length && context.eventName === 'pull_request') {
+              try {
+                await github.rest.pulls.requestReviewers({
+                  owner, repo, pull_number: pr.number, reviewers: toRequest,
+                });
+              } catch (e) {
+                core.warning(`Reviewer eklenemedi (${toRequest.join(', ')}): ${e.message}`);
+              }
+            }
+
+            // 4) Son geçerli onaylar (her kişinin en son review durumu)
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const latest = {};
+            for (const r of reviews) {
+              if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) {
+                latest[r.user.login.toLowerCase()] = r.state;
+              }
+            }
+            const approvers = Object.keys(latest).filter(u => latest[u] === 'APPROVED' && u !== author);
+            const blockers = Object.keys(latest).filter(u => latest[u] === 'CHANGES_REQUESTED');
+
+            const allowed = logins.map(l => l.toLowerCase());
+            // Onaylayıcı listesi boşsa ya da kimsenin kullanıcı adı henüz girilmemişse, herhangi bir ekip üyesinin onayı geçerli
+            const open = anyone || allowed.length === 0;
+            const valid = open ? approvers : approvers.filter(u => allowed.includes(u));
+
+            const who = anyone ? 'Ekipten herhangi biri'
+              : people.map(p => `${p}${map[p] ? ' (@' + map[p] + ')' : ' (kullanıcı adı .github/reviewers.json içinde yok)'}`).join(' veya ');
+            core.summary
+              .addHeading(`Issue #${issueNo} için onay durumu`)
+              .addTable([
+                [{ data: 'Beklenen onaylayıcı', header: true }, { data: 'Onaylayanlar', header: true }, { data: 'Değişiklik isteyenler', header: true }],
+                [who, approvers.join(', ') || '—', blockers.join(', ') || '—'],
+              ]);
+            await core.summary.write();
+
+            if (missing.length && !anyone) {
+              core.warning(`.github/reviewers.json içinde kullanıcı adı eksik: ${missing.join(', ')}`);
+            }
+            if (blockers.length) {
+              core.setFailed(`Değişiklik istendi: ${blockers.join(', ')}. Düzeltip yeniden onay alın.`);
+            } else if (!valid.length) {
+              core.setFailed(`Onay bekleniyor: ${who}. Bunlardan birinin "Approve" vermesi yeterli.`);
+            } else {
+              core.info(`Onaylandı: ${valid.join(', ')}`);
+            }

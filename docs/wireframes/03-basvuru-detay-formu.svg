@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <filter id="s3" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="760" fill="#f1f5f9"/>
+
+  <!-- Başlık Şeridi -->
+  <rect x="0" y="0" width="1280" height="56" fill="#1e293b"/>
+  <text x="32" y="35" fill="#f8fafc" font-size="20" font-weight="700">StageUp — Ekran 3: Başvuru Formu ve Detay Sayfası (/applications/:id)</text>
+  <rect x="1062" y="14" width="186" height="28" rx="14" fill="#334155"/>
+  <text x="1155" y="33" fill="#e2e8f0" font-size="13" text-anchor="middle">K5-01 · Wireframe 03</text>
+
+  <!-- Sol Blok: Başvuru Ekleme / Düzenleme Formu -->
+  <g transform="translate(36, 92)">
+    <text x="0" y="-12" fill="#334155" font-size="15" font-weight="700">A. Başvuru Ekleme / Düzenleme Formu (K4-05 ile uyumlu)</text>
+    <rect width="580" height="624" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#s3)"/>
+
+    <text x="28" y="42" fill="#0f172a" font-size="18" font-weight="700">Başvuru Bilgileri</text>
+    <text x="28" y="64" fill="#64748b" font-size="12.5">Durum yalnızca Kanban / durum makinesi üzerinden değiştirilir.</text>
+
+    <text x="28" y="102" fill="#334155" font-size="12.5" font-weight="600">Şirket Adı *</text>
+    <rect x="28" y="110" width="524" height="40" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="42" y="135" fill="#0f172a" font-size="13">Hepsiburada</text>
+
+    <text x="28" y="176" fill="#334155" font-size="12.5" font-weight="600">Pozisyon *</text>
+    <rect x="28" y="184" width="524" height="40" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="42" y="209" fill="#0f172a" font-size="13">Backend Geliştirici Stajyeri</text>
+
+    <text x="28" y="250" fill="#334155" font-size="12.5" font-weight="600">İlan Linki (http/https)</text>
+    <rect x="28" y="258" width="524" height="40" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="42" y="283" fill="#4f46e5" font-size="13">https://kariyer.ornek.com/ilan/1234</text>
+
+    <text x="28" y="324" fill="#334155" font-size="12.5" font-weight="600">Başvuru Tarihi *</text>
+    <rect x="28" y="332" width="250" height="40" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="42" y="357" fill="#0f172a" font-size="13">2026-12-10</text>
+
+    <text x="302" y="324" fill="#334155" font-size="12.5" font-weight="600">Mülakat Tarihi (Opsiyonel)</text>
+    <rect x="302" y="332" width="250" height="40" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="316" y="357" fill="#0f172a" font-size="13">2027-01-05 14:00</text>
+
+    <text x="28" y="398" fill="#334155" font-size="12.5" font-weight="600">Notlar</text>
+    <rect x="28" y="406" width="524" height="106" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="42" y="432" fill="#475569" font-size="12.5">Teknik mülakatta FastAPI, SQL ve Docker soruları bekleniyor.</text>
+    <text x="42" y="452" fill="#475569" font-size="12.5">Önceden proje reposunu gözden geçir.</text>
+
+    <!-- Alt Aksiyonlar -->
+    <rect x="28" y="544" width="136" height="42" rx="8" fill="#ffffff" stroke="#dc2626"/>
+    <text x="96" y="570" fill="#dc2626" font-size="13" font-weight="700" text-anchor="middle">Başvuruyu Sil</text>
+
+    <rect x="276" y="544" width="120" height="42" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="336" y="570" fill="#334155" font-size="13" font-weight="600" text-anchor="middle">Vazgeç</text>
+
+    <rect x="412" y="544" width="140" height="42" rx="8" fill="#4f46e5"/>
+    <text x="482" y="570" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Kaydet</text>
+    <text x="28" y="608" fill="#94a3b8" font-size="11">Silme işleminde "Emin misiniz?" onay dialogu açılır (DELETE /api/applications/{id}).</text>
+  </g>
+
+  <!-- Sağ Üst Blok: Durum Geçmişi Zaman Çizelgesi -->
+  <g transform="translate(652, 92)">
+    <text x="0" y="-12" fill="#334155" font-size="15" font-weight="700">B. Durum Geçmişi Zaman Çizelgesi</text>
+    <rect width="592" height="316" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#s3)"/>
+
+    <text x="28" y="42" fill="#0f172a" font-size="17" font-weight="700">GET /api/applications/{id}/history</text>
+    <line x1="48" y1="86" x2="48" y2="262" stroke="#cbd5e1" stroke-width="2"/>
+
+    <!-- Zaman çizelgesi öğe 1 -->
+    <circle cx="48" cy="92" r="9" fill="#3b82f6"/>
+    <text x="72" y="90" fill="#0f172a" font-size="14" font-weight="700">Başvuruldu (İlk kayıt)</text>
+    <text x="72" y="110" fill="#64748b" font-size="12">10 Aralık 2026, 11:20 · from_status: null → applied</text>
+
+    <!-- Zaman çizelgesi öğe 2 -->
+    <circle cx="48" cy="176" r="9" fill="#f59e0b"/>
+    <text x="72" y="174" fill="#0f172a" font-size="14" font-weight="700">Başvuruldu → Mülakat</text>
+    <text x="72" y="194" fill="#64748b" font-size="12">18 Aralık 2026, 15:45 · applied → interview</text>
+
+    <!-- Zaman çizelgesi öğe 3 (beklenen) -->
+    <circle cx="48" cy="260" r="9" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <text x="72" y="258" fill="#64748b" font-size="14" font-weight="600">Sonraki olası adımlar: Teklif veya Ret</text>
+    <text x="72" y="278" fill="#94a3b8" font-size="12">Durum değişikliği yalnızca izinli geçişlerde kaydedilir.</text>
+  </g>
+
+  <!-- Sağ Alt Blok: Yaklaşan Mülakatlar -->
+  <g transform="translate(652, 438)">
+    <text x="0" y="-12" fill="#334155" font-size="15" font-weight="700">C. Yaklaşan Mülakatlar Bileşeni</text>
+    <rect width="592" height="278" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#s3)"/>
+
+    <text x="28" y="40" fill="#0f172a" font-size="17" font-weight="700">GET /api/applications/upcoming</text>
+
+    <!-- Öğe 1 -->
+    <rect x="28" y="60" width="536" height="72" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="46" y="88" fill="#0f172a" font-size="14" font-weight="700">Hepsiburada — Backend Geliştirici Stajyeri</text>
+    <text x="46" y="110" fill="#92400e" font-size="12.5" font-weight="600">5 Ocak 2027, 14:00 (8 gün kaldı)</text>
+    <text x="544" y="102" fill="#4f46e5" font-size="12.5" font-weight="700" text-anchor="end">Detay →</text>
+
+    <!-- Öğe 2 -->
+    <rect x="28" y="148" width="536" height="72" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="46" y="176" fill="#0f172a" font-size="14" font-weight="700">Trendyol — Frontend Stajyeri</text>
+    <text x="46" y="198" fill="#475569" font-size="12.5">12 Ocak 2027, 10:30 (15 gün kaldı)</text>
+    <text x="544" y="190" fill="#4f46e5" font-size="12.5" font-weight="700" text-anchor="end">Detay →</text>
+
+    <text x="28" y="252" fill="#94a3b8" font-size="11.5">Teklif ve Ret durumundaki başvurular bu listede gösterilmez. Tarihe göre en yakından uzağa sıralıdır.</text>
+  </g>
+</svg>
