@@ -219,4 +219,84 @@ describe("JobAnalysisPage", () => {
       await screen.findByText(/uyum yüzdesi hesaplanamadı/i),
     ).toBeInTheDocument();
   });
+
+  it("başvuru listesi yüklenemezse uyarı gösterir ve application_id null gönderir", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.endsWith("/api/applications")) {
+          return new Response(JSON.stringify({ detail: "Sunucu hatası" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.endsWith("/api/analyses") && init?.method === "POST") {
+          return new Response(
+            JSON.stringify({ ...SAMPLE_ANALYSIS, application_id: null }),
+            { status: 201, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      });
+
+    const user = userEvent.setup();
+    renderPage("/analyses?applicationId=10");
+
+    expect(
+      await screen.findByText(/Başvuru listesi yüklenemedi/i),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/İlan Metni/i), "Backend ilanı");
+    await user.click(screen.getByRole("button", { name: "Analiz Et" }));
+
+    await screen.findByTestId("analysis-result-card");
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/analyses",
+      expect.objectContaining({
+        method: "POST",
+        body: expect.stringContaining('"application_id":null'),
+      }),
+    );
+  });
+
+  it("yeni analiz hata verince önceki analiz sonucunu temizler", async () => {
+    let callCount = 0;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/api/analyses") && init?.method === "POST") {
+        callCount += 1;
+        if (callCount === 1) {
+          return new Response(
+            JSON.stringify({ ...SAMPLE_ANALYSIS, application_id: null }),
+            { status: 201, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(
+          JSON.stringify({ detail: "Analiz servisine şu anda ulaşılamıyor." }),
+          { status: 503, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText(/İlan Metni/i), "İlk ilan metni");
+    await user.click(screen.getByRole("button", { name: "Analiz Et" }));
+    expect(await screen.findByTestId("analysis-result-card")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Analiz Et" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Analiz servisine şu anda ulaşılamıyor.",
+    );
+    expect(screen.queryByTestId("analysis-result-card")).not.toBeInTheDocument();
+  });
 });

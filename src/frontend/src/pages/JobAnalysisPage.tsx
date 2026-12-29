@@ -30,6 +30,7 @@ export function JobAnalysisPage() {
   const initialAppId = searchParams.get("applicationId") ?? "";
 
   const [applications, setApplications] = useState<Application[]>([]);
+  const [applicationsLoadError, setApplicationsLoadError] = useState(false);
   const [jobText, setJobText] = useState("");
   const [selectedApplicationId, setSelectedApplicationId] = useState(initialAppId);
   const [submitting, setSubmitting] = useState(false);
@@ -42,10 +43,14 @@ export function JobAnalysisPage() {
       .then((items) => {
         if (active) {
           setApplications(items);
+          setApplicationsLoadError(false);
         }
       })
       .catch(() => {
-        // Başvuru listesi alınamasa da bağımsız ilan analizi yapılabilir.
+        // Başvuru listesi alınamasa da bağımsız ilan analizi yapılabilir; kullanıcıya bilgi verilir.
+        if (active) {
+          setApplicationsLoadError(true);
+        }
       });
     return () => {
       active = false;
@@ -69,6 +74,7 @@ export function JobAnalysisPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setResult(null);
 
     const trimmed = jobText.trim();
     if (!trimmed) {
@@ -76,7 +82,8 @@ export function JobAnalysisPage() {
       return;
     }
 
-    const appId = selectedApplicationId ? Number(selectedApplicationId) : null;
+    // Ekranda görünen seçici değeri (`selectValue`) ile gönderilen `application_id` birebir eşleşir.
+    const appId = selectValue ? Number(selectValue) : null;
     setSubmitting(true);
     try {
       const analysis = await createAnalysis({
@@ -155,6 +162,13 @@ export function JobAnalysisPage() {
                   inputProps={{ maxLength: MAX_JOB_TEXT_LENGTH }}
                   helperText={`${jobText.length} / ${MAX_JOB_TEXT_LENGTH.toLocaleString("tr-TR")} karakter`}
                 />
+
+                {applicationsLoadError && (
+                  <Alert severity="warning">
+                    Başvuru listesi yüklenemedi; analizi bağımsız olarak
+                    çalıştırabilirsiniz.
+                  </Alert>
+                )}
 
                 <FormControl fullWidth size="small">
                   <InputLabel id="link-application-label">
