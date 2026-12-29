@@ -4,11 +4,11 @@
   "health_endpoint": "https://stageup-y0cv.onrender.com/health",
   "repo_url": "https://github.com/ERDMRT/StageUp",
   "ci_run_url": "https://github.com/ERDMRT/StageUp/actions/runs/52583301385",
-  "demo_video_url": "https://youtu.be/ornek-link",
+  "demo_video_url": "https://youtu.be/eeYv0XTTy50",
   "demo_timestamps": {
-    "live_product_walkthrough": "00:15",
-    "core_logic_and_error_case": "01:40",
-    "ci_cd_and_ai_workflow": "03:10"
+    "live_product_walkthrough": "00:00",
+    "core_logic_and_error_case": "01:10",
+    "ci_cd_and_ai_workflow": "02:18"
   },
   "tech_stack": [
     "FastAPI",
