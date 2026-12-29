@@ -1,9 +1,9 @@
 {
-  "project_name": "Başvurum - YZ destekli staj/iş başvuru takip uygulaması",
+  "project_name": "StageUp - YZ destekli staj/iş başvuru takip uygulaması",
   "live_url": "https://stageup-y0cv.onrender.com",
   "health_endpoint": "https://stageup-y0cv.onrender.com/health",
-  "repo_url": "https://github.com/ERDMRT/basvurum",
-  "ci_run_url": "https://github.com/ERDMRT/basvurum/actions/runs/123456789",
+  "repo_url": "https://github.com/ERDMRT/StageUp",
+  "ci_run_url": "https://github.com/ERDMRT/StageUp/actions/runs/52583301385",
   "demo_video_url": "https://youtu.be/ornek-link",
   "demo_timestamps": {
     "live_product_walkthrough": "00:15",
@@ -13,14 +13,18 @@
   "tech_stack": [
     "FastAPI",
     "React",
+    "TypeScript",
     "Material UI",
     "PostgreSQL",
+    "Google Gemini API",
     "Docker",
     "GitHub Actions"
   ],
   "ai_tools_used": [
-    "Cursor",
-    "GitHub Copilot"
+    "Claude Code",
+    "Codex",
+    "Antigravity",
+    "Gemini 3.5 Flash-Lite"
   ],
   "team_members": [
     {
@@ -30,8 +34,8 @@
       "role": "Proje Lideri, DevOps & Full-stack"
     },
     {
-      "name": "Arda",
-      "student_id": "202XXXX",
+      "name": "Ahmet Arda Öztürk",
+      "student_id": "242802057",
       "github_username": "aarda20056-dot",
       "role": "Backend Altyapı & DB"
     },
@@ -42,8 +46,8 @@
       "role": "YZ Entegrasyonu"
     },
     {
-      "name": "Hüseyin",
-      "student_id": "202XXXX",
+      "name": "Hüseyin Kocagöz",
+      "student_id": "242802022",
       "github_username": "huseyin-python",
       "role": "Backend İş Mantığı & Test"
     },
