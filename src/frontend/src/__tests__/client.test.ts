@@ -107,4 +107,30 @@ describe("apiRequest", () => {
       message: "Çok fazla deneme",
     });
   });
+
+  it("İngilizce Pydantic doğrulama mesajlarını Türkçeye çevirir", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          detail: [
+            {
+              loc: ["body", "email"],
+              msg: "value is not a valid email address: The part after the @-sign is a special-use or reserved name that cannot be used with email.",
+            },
+            {
+              loc: ["body", "password"],
+              msg: "String should have at least 8 characters",
+            },
+          ],
+        }),
+        { status: 422, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    await expect(apiRequest("/api/auth/register", { method: "POST" })).rejects.toMatchObject({
+      status: 422,
+      message:
+        "email: Ayrılmış veya geçersiz bir e-posta alan adı kullandınız. • password: En az 8 karakter olmalıdır.",
+    });
+  });
 });

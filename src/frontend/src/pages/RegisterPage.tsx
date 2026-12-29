@@ -12,13 +12,17 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { resolveRedirectTarget } from "../utils/redirect";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -34,6 +38,10 @@ export function RegisterPage() {
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
       setError("E-posta ve şifre alanları zorunludur.");
+      return;
+    }
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      setError("Lütfen geçerli bir e-posta adresi girin.");
       return;
     }
     if (password.length < 8) {
@@ -52,7 +60,7 @@ export function RegisterPage() {
         password,
         full_name: fullName.trim() || null,
       });
-      navigate("/", { replace: true });
+      navigate(resolveRedirectTarget(location.state), { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
