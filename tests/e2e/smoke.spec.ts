@@ -1,7 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 async function dragCardToColumn(page: Page, card: Locator, targetColumn: Locator) {
+  await page.waitForTimeout(150);
   const handle = card.getByRole("button", { name: /kartını sürükle/i });
+  await handle.scrollIntoViewIfNeeded();
+  await targetColumn.scrollIntoViewIfNeeded();
   const handleBox = await handle.boundingBox();
   const columnBox = await targetColumn.boundingBox();
 
@@ -13,12 +16,14 @@ async function dragCardToColumn(page: Page, card: Locator, targetColumn: Locator
   const startY = handleBox.y + handleBox.height / 2;
   const endX = columnBox.x + columnBox.width / 2;
   const endY = columnBox.y + Math.min(180, columnBox.height / 2);
+  const stepDir = Math.sign(endX - startX) || 1;
 
   await page.mouse.move(startX, startY);
   await page.mouse.down();
-  // PointerSensor activationConstraint (distance: 6) eşiğini güvenle aşmak için kademeli hareket.
-  await page.mouse.move(startX + 12, startY, { steps: 4 });
-  await page.mouse.move(endX, endY, { steps: 12 });
+  // PointerSensor activationConstraint (distance: 6) eşiğini hedef yönünde güvenle aş.
+  await page.mouse.move(startX + stepDir * 14, startY, { steps: 5 });
+  await page.mouse.move(endX, endY, { steps: 16 });
+  await page.waitForTimeout(100);
   await page.mouse.up();
 }
 
