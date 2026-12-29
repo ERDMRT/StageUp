@@ -10,6 +10,7 @@
 - **Arda — Claude Code.** K1 kartlarının (mimari doküman, backend iskeleti, veritabanı, kimlik doğrulama, güvenlik, entegrasyon testleri) kodunu, testlerini ve PR açıklamalarını hazırlatmak için kullandım.
 - **Erdem — Claude Code.** CI hattını, Docker kurulumunu, yetenek profili API’sini ve repo ayarlarını hazırlatmak, ekip arkadaşlarımın PR’larını incelemek için kullandım.
 - **Mücahit — Antigravity.** K5 kartlarının (arayüz taslakları, React + TypeScript + MUI kurulumu, sürükle-bırak Kanban panosu, ilan analizi ekranı ve Playwright uçtan uca testleri) tasarımını, kodunu, testlerini ve PR akışını yürütmek için kullandım.
+- **Hüseyin — Claude Code.** K3 kartlarının (PRD, başvuru API'si, durum makinesi, durum geçmişi, yetki testleri, test raporu) kodunu, testlerini ve PR'larını hazırlatmak, ekip arkadaşlarımın PR'larını incelemek için kullandım.
 
 ## Başarılı Prompt Örnekleri
 
@@ -42,6 +43,12 @@ Claude Code verilen iki PR’ı açtı, sonra durup sıradaki kart için özet v
 > Bu projeyi buraya çek, daha sonra README'yi oku ve bana ait olan tüm görevleri yapmaya başla. GitHub issue'larına bak, PR ve branch aç ve insanların onayını bekle.
 
 Asistan önce repo kurallarını, `AGENTS.md` ve `ci.yml` dosyasını okuyup K5-01'den K5-05'e kadar olan bağımlılık zincirini çıkardı. Demo videosu kartının (`#33`) henüz tamamlanmamış `#29` (canlıda son kontrol) kartına bağlı olduğunu ayırt edip erken PR açmadı. Her kart için kendi dalında ayrı PR açtı ve yığılı (stacked) PR'larda birleştirme sırasını açıkça belirtti.
+
+### Hüseyin — Ajanın sınırlarını tek cümlede çizme
+
+> Ajan kendi kartlarını gönderir ve PR açar; birleştirmez, başkasına dokunmaz.
+
+Claude Code, 2 saatte bir çalışan ajanın talimatını bu sınırlarla güncelledi. Ajan sonrasında durum makinesi (#59) ve durum geçmişi (#60) PR'larını testleriyle, test raporunu da #67 ile açtı. Hiçbirini kendisi birleştirmedi.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
@@ -86,3 +93,9 @@ Birkaç dakika sonra kontrol, GitHub’ın izin verdiği yere taşındı. [Sonra
 K5-02'de üretilen ilk Vitest/jsdom test kurulumu, yereldeki Node 26 ortamında `localStorage` değerinin `--localstorage-file` verilmediği için `undefined` olarak gölgelenmesi yüzünden 11 testin tamamında `Cannot read properties of undefined (reading 'clear')` hatasıyla kırıldı. Ayrıca K5-04'te `?applicationId=10` URL parametresiyle açılan ilan analizi ekranında başvurular henüz yüklenmeden MUI `<Select>` bileşeni geçici out-of-range uyarısı üretti.
 
 Her iki durum da yerel test çıktıları satır satır okunarak yakalandı. `src/frontend/src/test/setup.ts` dosyasına yalnızca `window.localStorage` eksik olduğunda devreye giren bellek-içi `Storage` yedeği eklendi (Node 20 CI davranışını etkilemeden), `JobAnalysisPage.tsx` içinde ise `<Select>` değeri yüklü liste üzerinden türetilen `selectValue` ile sınırlandı. Düzeltmelerden sonra `lint`, `test` (20/20) ve `build` sıfır uyarıyla geçti. Çıkardığım ders: YZ'nin ürettiği test ve arayüz kodu yerel konsol uyarıları temizlenene kadar gerçekten çalıştırılarak doğrulanmalı.
+
+### Hüseyin — Kendi kendini bekleten ajan
+
+Claude Code'un kurduğu ilk ajan yalnızca bilgisayarımda commit atıyor, GitHub'a göndermiyordu. K3-03, K3-04 ve K3-05 ise K3-02'nin birleşmesine bağlıydı. Yani ajan K3-02'yi bitirince duracak ve beni bekleyecekti.
+
+Sorun, "Ben olmadan işlerine devam edemiyor mu?" diye sorunca ortaya çıktı. Ajana kendi kartlarını gönderme ve PR açma izni verdim, birleştirmeyi yasak bıraktım. Çıkardığım ders: YZ'nin kurduğu otomasyonun yalnızca ilk adımına değil, sonraki adımlara geçip geçemediğine de bakılmalı.
