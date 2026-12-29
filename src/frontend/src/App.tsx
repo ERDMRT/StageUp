@@ -4,7 +4,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PublicOnlyRoute } from "./components/PublicOnlyRoute";
 import { AnalysisPlaceholderPage } from "./pages/AnalysisPlaceholderPage";
 import { ApplicationDetailPlaceholderPage } from "./pages/ApplicationDetailPlaceholderPage";
-import { BoardPlaceholderPage } from "./pages/BoardPlaceholderPage";
+import { KanbanPage } from "./pages/KanbanPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
@@ -18,7 +18,7 @@ export function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<BoardPlaceholderPage />} />
+          <Route path="/" element={<KanbanPage />} />
           <Route
             path="/applications/:id"
             element={<ApplicationDetailPlaceholderPage />}
