@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 async function dragCardToColumn(page: Page, card: Locator, targetColumn: Locator) {
-  await page.waitForTimeout(150);
+  // Bırakma animasyonunda kartın kopyası da ekranda olur; kopya kalkmadan tutamaca basma.
+  await expect(page.getByRole("button", { name: /kartını sürükle/i })).toHaveCount(1);
   const handle = card.getByRole("button", { name: /kartını sürükle/i });
   await handle.scrollIntoViewIfNeeded();
   await targetColumn.scrollIntoViewIfNeeded();
