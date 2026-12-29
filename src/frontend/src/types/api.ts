@@ -34,6 +34,7 @@ export interface Application {
   applied_at: string;
   notes: string | null;
   status: ApplicationStatus;
+  interview_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -52,6 +53,7 @@ export interface ApplicationUpdateInput {
   job_url?: string | null;
   applied_at?: string;
   notes?: string | null;
+  interview_at?: string | null;
 }
 
 export interface Skill {
