@@ -245,6 +245,8 @@ Jooble'ın ücretsiz planı anahtar başına günde 100 istek verir ve bu kota b
 
 ### ADR-02: LLM Sağlayıcı Seçimi (Hasan)
 
+#### Bağlam
+
 StageUp, kullanıcının yapıştırdığı Türkçe veya İngilizce ilan metninden pozisyonu, deneyim gereksinimini ve zorunlu ya da tercih edilen yetenekleri çıkarır. Demo için ücretsiz API erişimi ve uygulamanın doğrulayabileceği yapılandırılmış bir yanıt gerekir.
 
 #### Sağlayıcı karşılaştırması
@@ -258,9 +260,14 @@ Yayımlanan hız değerleri farklı ölçümlere dayanıyor. StageUp’ın uçta
 
 #### Karar
 
-Varsayılan sağlayıcı Google Gemini API, model `gemini-3.5-flash-lite`. Model, uygun projelerde ücretsiz erişim ve ilan analizi için gereken yapılandırılmış JSON desteğini sunuyor. Canlı denemeden önce projenin ücretsiz katmana erişimi AI Studio’dan kontrol edilir. Groq, belgelenmiş ücretsiz kotası ve sıkı JSON şeması desteğiyle alternatif olarak kalıyor.
+Varsayılan sağlayıcı Google Gemini API, model `gemini-3.5-flash-lite`. Canlı denemeden önce projenin ücretsiz katmana erişimi AI Studio’dan kontrol edilir. Groq, belgelenmiş ücretsiz kotası ve sıkı JSON şeması desteğiyle alternatif olarak kalıyor.
 
 Backend, `GEMINI_API_KEY` ve `LLM_MODEL` değerlerini ortamdan okuyacak. Analiz servisi sağlayıcıya bir istemci arayüzü üzerinden erişecek ve yanıtı veritabanına yazmadan önce Pydantic ile doğrulayacak. İstek yalnızca ilan metnini içerecek. Yetenek profili ve uyum skoru uygulamada işlenecek.
+
+#### Gerekçe
+
+- Model, uygun projelerde ücretsiz erişim ve ilan analizi için gereken yapılandırılmış JSON desteğini sunuyor.
+- Türkçe ilan denemesinde 24 alanın 23'ü beklenen değerle eşleşti; altı yanıtın tamamı şemaya uydu.
 
 #### Türkçe deneme prompt’u
 
