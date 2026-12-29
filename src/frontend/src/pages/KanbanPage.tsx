@@ -28,6 +28,7 @@ import {
   updateApplicationStatus,
 } from "../api/applications";
 import { ApiError } from "../api/client";
+import { UpcomingInterviews } from "../components/applications/UpcomingInterviews";
 import { ApplicationCard } from "../components/kanban/ApplicationCard";
 import { KanbanColumn } from "../components/kanban/KanbanColumn";
 import { QuickAddApplicationDialog } from "../components/kanban/QuickAddApplicationDialog";
@@ -49,6 +50,7 @@ export function KanbanPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeId, setActiveId] = useState<number | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [interviewsVersion, setInterviewsVersion] = useState(0);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -140,6 +142,7 @@ export function KanbanPage() {
         setApplications((current) =>
           current.map((item) => (item.id === updated.id ? updated : item)),
         );
+        setInterviewsVersion((version) => version + 1);
       } catch (err) {
         // 422 veya diğer hatalarda eşzamanlı taşınan diğer kartları bozmadan yalnızca hatalı kartı geri al.
         setApplications((current) =>
@@ -286,6 +289,10 @@ export function KanbanPage() {
             </Box>
           ))}
         </Box>
+      )}
+
+      {!loading && !loadError && applications.length > 0 && (
+        <UpcomingInterviews refreshKey={interviewsVersion} />
       )}
 
       {transitionError && (

@@ -8,12 +8,13 @@ import {
   DialogContent,
   DialogTitle,
   Stack,
-  TextField,
 } from "@mui/material";
 import { createApplication } from "../../api/applications";
 import { ApiError } from "../../api/client";
+import { useApplicationForm } from "../../hooks/useApplicationForm";
 import type { Application } from "../../types/api";
-import { formatLocalIsoDate } from "../../utils/date";
+import { emptyFormValues, toCreateInput } from "../../utils/applicationForm";
+import { ApplicationFormFields } from "../applications/ApplicationFormFields";
 
 interface QuickAddApplicationDialogProps {
   open: boolean;
@@ -26,20 +27,12 @@ export function QuickAddApplicationDialog({
   onClose,
   onCreated,
 }: QuickAddApplicationDialogProps) {
-  const [company, setCompany] = useState("");
-  const [position, setPosition] = useState("");
-  const [appliedAt, setAppliedAt] = useState(() => formatLocalIsoDate());
-  const [jobUrl, setJobUrl] = useState("");
-  const [notes, setNotes] = useState("");
+  const { values, errors, setField, reset, validate } = useApplicationForm(() => emptyFormValues());
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function resetForm() {
-    setCompany("");
-    setPosition("");
-    setAppliedAt(formatLocalIsoDate());
-    setJobUrl("");
-    setNotes("");
+    reset(emptyFormValues());
     setError(null);
   }
 
@@ -52,21 +45,11 @@ export function QuickAddApplicationDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-
-    if (!company.trim() || !position.trim() || !appliedAt) {
-      setError("Şirket, pozisyon ve başvuru tarihi zorunludur.");
-      return;
-    }
+    if (!validate(event.currentTarget)) return;
 
     setSubmitting(true);
     try {
-      const created = await createApplication({
-        company: company.trim(),
-        position: position.trim(),
-        applied_at: appliedAt,
-        job_url: jobUrl.trim() || null,
-        notes: notes.trim() || null,
-      });
+      const created = await createApplication(toCreateInput(values));
       resetForm();
       onCreated(created);
       onClose();
@@ -84,7 +67,7 @@ export function QuickAddApplicationDialog({
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
       <DialogTitle fontWeight={700}>Yeni Başvuru Ekle</DialogTitle>
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={(event) => void handleSubmit(event)} noValidate>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
             {error && (
@@ -92,48 +75,10 @@ export function QuickAddApplicationDialog({
                 {error}
               </Alert>
             )}
-            <TextField
-              label="Şirket"
-              required
-              fullWidth
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              disabled={submitting}
-            />
-            <TextField
-              label="Pozisyon"
-              required
-              fullWidth
-              value={position}
-              onChange={(e) => setPosition(e.target.value)}
-              disabled={submitting}
-            />
-            <TextField
-              label="Başvuru Tarihi"
-              type="date"
-              required
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              value={appliedAt}
-              onChange={(e) => setAppliedAt(e.target.value)}
-              disabled={submitting}
-            />
-            <TextField
-              label="İlan Linki (Opsiyonel)"
-              type="url"
-              placeholder="https://..."
-              fullWidth
-              value={jobUrl}
-              onChange={(e) => setJobUrl(e.target.value)}
-              disabled={submitting}
-            />
-            <TextField
-              label="Notlar (Opsiyonel)"
-              multiline
-              minRows={3}
-              fullWidth
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+            <ApplicationFormFields
+              values={values}
+              errors={errors}
+              onChange={setField}
               disabled={submitting}
             />
           </Stack>

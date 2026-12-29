@@ -193,6 +193,23 @@ describe("Kimlik doğrulama sayfaları ve korumalı rotalar", () => {
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
       }
+      if (url.endsWith("/api/applications/5")) {
+        return new Response(
+          JSON.stringify({
+            id: 5,
+            company: "Aselsan",
+            position: "Backend Stajyeri",
+            job_url: null,
+            applied_at: "2026-12-20",
+            notes: null,
+            status: "applied",
+            interview_at: null,
+            created_at: "2026-12-20T10:00:00Z",
+            updated_at: "2026-12-20T10:00:00Z",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
       return new Response(JSON.stringify([]), {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -207,9 +224,7 @@ describe("Kimlik doğrulama sayfaları ve korumalı rotalar", () => {
     await user.type(screen.getByLabelText(/Şifre/i), "guclu-sifre-123");
     await user.click(screen.getByRole("button", { name: "Giriş Yap" }));
 
-    expect(
-      await screen.findByRole("heading", { name: "Başvuru Detayı #5" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Aselsan" })).toBeInTheDocument();
     expect(meCalls).toBe(1);
   });
 
