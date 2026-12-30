@@ -1,4 +1,4 @@
-# Başvurum — Görev Dağılımı ve Yol Haritası
+# StageUp — Görev Dağılımı ve Yol Haritası
 
 > Son teslim: **30 Aralık 2026, 23:59**
 > Görev takibi: GitHub Issues (kabul kriterleri burada) ve Trello panosu

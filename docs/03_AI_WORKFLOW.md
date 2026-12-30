@@ -50,6 +50,24 @@ Asistan önce repo kurallarını, `AGENTS.md` ve `ci.yml` dosyasını okuyup K5-
 
 Claude Code, 2 saatte bir çalışan ajanın talimatını bu sınırlarla güncelledi. Ajan sonrasında durum makinesi (#59) ve durum geçmişi (#60) PR'larını testleriyle, test raporunu da #67 ile açtı. Hiçbirini kendisi birleştirmedi.
 
+## Nerede Hız Kazandık
+
+### Erdem — Kod ve test yazma
+
+Başvuru formu, detay sayfası ve yaklaşan mülakatlar listesi ([#75](https://github.com/ERDMRT/StageUp/pull/75)) karta başladıktan yaklaşık 15 dakika sonra PR olarak açıldı ve aynı gün birleşti. Bu ekranları kapsayan 42 arayüz testini de Claude Code aynı PR’da yazdı. Yetenek profili API’sinin üç ucu ve testleri de ([#53](https://github.com/ERDMRT/StageUp/pull/53)) tek PR’da hazırlandı.
+
+Hız, kontrolü gereksiz kılmadı. Form tarayıcıda denenince “Vazgeç” düğmesinin yarım yazılmış mülakat tarihini silmediği görüldü; önce bu hatayı yakalayan test yazıldı, sonra düzeltildi.
+
+### Erdem — Kurulum ve ayarlar
+
+CI hattı, tek komutla çalışan Docker kurulumu ve canlıya alma ([#35](https://github.com/ERDMRT/StageUp/pull/35), [#52](https://github.com/ERDMRT/StageUp/pull/52), [#58](https://github.com/ERDMRT/StageUp/pull/58)) ayar dosyalarıyla uğraşılan işlerdi. Dosyaları Claude Code yazdı. Render ve Neon hesaplarını ben açtım, anahtarları ben girdim; hangi alana ne yazılacağını adım adım ona sordum.
+
+### Erdem — Belge ve son kontrol
+
+Teslimden önce repoyu ödev metniyle madde madde karşılaştırmayı Claude Code’a yaptırdım. README’deki kurulum adımlarını temiz bir kopyada çalıştırdı. Ödevdeki `repomix` komutunun `ci.yml` dosyasını ve test raporunu paketten çıkardığını da bu kontrolde buldu.
+
+Aynı işlerin elle ne kadar süreceğini ölçmedik, bu yüzden bir hız oranı vermiyoruz.
+
 ## YZ Hataları ve İnsan Müdahalesi
 
 ### Hasan — Sağlayıcı araştırmasında ücretsiz API koşulu
